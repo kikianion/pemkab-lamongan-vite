@@ -128,9 +128,11 @@ export default function DebugOverlay({ level = 1 }) {
 
   const tipLeft = info ? Math.min(info.x + 14, window.innerWidth - 320) : 0
   const tipTop = info ? Math.min(info.y + 18, window.innerHeight - 60) : 0
+  const cwd = typeof __VITE_CWD__ !== 'undefined' ? __VITE_CWD__ : ''
 
   return (
     <div ref={rootRef} className="debug-overlay">
+      {cwd && <div className="debug-cwd">{cwd}</div>}
       {info && (
         <div className="debug-overlay__tip" style={{ left: tipLeft, top: tipTop }}>
           <b>{info.label}</b> <span>{info.size}</span>

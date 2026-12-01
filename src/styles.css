@@ -277,7 +277,7 @@ button {
    display: block;
    width: 100%;
    height: 100%;
-   object-fit: fill;
+   object-fit: contain;
    user-select: none;
    -webkit-user-drag: none
 }
@@ -659,10 +659,9 @@ button {
    white-space: nowrap
 }
 
-/* Map: pin dimmed/hidden state (filtered out) */
+/* Map: pin hidden state (filtered out) - removed from view entirely */
 .pin.hide {
-   opacity: .15;
-   pointer-events: none
+   display: none
 }
 
 /* Map: pin highlight pulse when matched by search */
@@ -1188,10 +1187,10 @@ button {
    transform: translateX(-50%);
    width: 100%;
    xmax-width: 430px;
-   height: calc(75px + env(safe-area-inset-bottom));
+   height: calc(56px + env(safe-area-inset-bottom));
    padding-bottom: env(safe-area-inset-bottom);
    display: grid;
-   grid-template-columns: repeat(4, 1fr);
+   grid-template-columns: repeat(5, 1fr);
    background: linear-gradient(#1f2f4c, #1a2748);
    border-top: 1px solid #2c3d63;
    z-index: 5
@@ -1204,9 +1203,9 @@ button {
    flex-direction: column;
    align-items: center;
    justify-content: center;
-   gap: 5px;
+   gap: 4px;
    color: #8f98c2;
-   font: 500 13px Inter, sans-serif;
+   font: 500 10px Inter, sans-serif;
    text-decoration: none
 }
 
@@ -1226,9 +1225,9 @@ button {
    position: absolute;
    top: -1px;
    left: 50%;
-   width: 67px;
+   width: 50px;
    height: 2px;
-   margin-left: -33px;
+   margin-left: -25px;
    border-radius: 2px;
    background: #4cb4ff;
    box-shadow: 0 0 8px #4cb4ff
@@ -2102,6 +2101,8 @@ button {
    }
 
    .app.map-mode .map {
+      aspect-ratio: auto;
+      width: 100%;
       min-height: calc(100vh - 120px);
       height: auto;
       transition: min-height 0.68s cubic-bezier(0.32, 0.72, 0, 1);
@@ -2220,6 +2221,20 @@ button {
    border-radius: 3px;
    white-space: nowrap
 }
+.debug-cwd {
+   position: fixed;
+   bottom: 6px;
+   left: 146px;
+   z-index: 99999;
+   pointer-events: none;
+   padding: 1px 5px;
+   font: 600 12px/1.1 ui-monospace, monospace;
+   color: #bff;
+   xbackground: #0005;
+   xborder: 1px solid #0ff6;
+   xborder-radius: 3px;
+   white-space: nowrap
+}
 
 /* Debug overlay (VITE_DEBUG_UI=true): outline every element, hover shows tag#id.class */
 /* No separate layer: DebugOverlay.jsx tags the real elements with
@@ -2252,25 +2267,29 @@ body.debug-ui2 [data-debug-pseudo="after"]::after {
    text-transform: none;
    text-align: left;
    color: #fff;
-   background: rgba(220, 0, 100, 0.85);
+   -background: rgba(220, 0, 100, 0.85);
    border-radius: 0 0 3px 0;
    white-space: nowrap;
    overflow: hidden;
    text-overflow: ellipsis;
    pointer-events: none
 }
+:root{
+   --debug2-color-fg: rgba(255, 190, 0, 0.9);
+}
 body.debug-ui2 .debug2 {
-   outline: 1px dashed rgba(255, 190, 0, 0.5);
+   outline: 1px dashed var(--debug2-color-fg);
    outline-offset: -2px
 }
 body.debug-ui2 [data-debug-pseudo="before"]::before,
 body.debug-ui2 [data-debug-pseudo="after"]::after {
-   font-size: 1.0rem;
+   font-size: .9rem;
    line-height: 1.2;
    max-width: 90vw;
    padding: 0 8px;
-   background: rgba(255, 170, 0, 0.82);
-   color: #1a1200;
+   -background: rgba(255, 170, 0, 0.82);
+   color: var(--debug2-color-fg);
+   opacity: .7;;
    border-radius: 0 0 4px 0
 }
 /* Hover highlight drawn on the hovered element itself (inset shadow: no layout impact) */
@@ -2870,4 +2889,334 @@ body.debug-ui [data-debug-hover] {
       --chip-fs: 14px;
       padding-bottom: 0;
    }
+}
+
+
+/* Services table: keep icon inside its 40px box */
+.table-icon-box {
+   overflow: hidden;
+   flex-shrink: 0;
+}
+.table-icon-box > svg,
+.table-icon-box > img,
+.table-icon-box svg {
+   width: 22px !important;
+   height: 22px !important;
+   max-width: 100%;
+   max-height: 100%;
+   display: block;
+}
+
+
+/* Mobile: compact header (smaller padding, search, brand, avatar) */
+@media (max-width: 767px) {
+   .top {
+      padding: calc(14px + env(safe-area-inset-top)) 12px 10px;
+   }
+   .top:has(.search.collapsed) {
+      padding-top: calc(0px + env(safe-area-inset-top));
+      padding-bottom: 6px;
+   }
+   .search {
+      height: 32px;
+      padding: 0 3px 0 11px;
+      gap: 8px;
+      border-radius: 10px;
+   }
+   .search svg {
+      width: 16px;
+      height: 16px;
+   }
+   .search input {
+      font-size: 13px;
+   }
+   .search button {
+      height: 25px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+   }
+   .brand {
+      margin-top: 10px;
+      gap: 8px;
+   }
+   .brand h1 {
+      font-size: 15px;
+      line-height: 1.2rem;
+   }
+   .brand-title-sub {
+      font-size: 0.6em;
+   }
+   .avatar {
+      width: 48px;
+      height: 48px;
+      border-width: 2px;
+   }
+}
+
+
+/* Mobile: floating search must follow the compact header (anchor height == search height) */
+@media (max-width: 767px) {
+   .header-search-anchor {
+      height: 32px;
+   }
+   .morphing-search.docked-header {
+      top: calc(14px + env(safe-area-inset-top));
+      right: 12px;
+      width: calc(100vw - 24px);
+      height: 32px;
+   }
+}
+
+
+/* Map markers: icon pin at 75% of original size, label at 80% of original.
+   Pin scales around its anchor (needle tip / cluster center), so coordinates stay exact.
+   Label is inside the pin, so it is counter-scaled: 0.8 / 0.75 = 1.0667 -> net 0.8. */
+.map .pin.pin-wisata {
+   transform: translate(-50%, -100%) scale(calc(var(--pin-scale, 1) * 0.75));
+}
+.map .pin.pin-cluster {
+   transform: translate(-50%, -50%) scale(calc(var(--pin-scale, 1) * 0.75));
+}
+.map .pin-wisata span {
+   transform: translateX(-50%) scale(1.0667);
+   transform-origin: 50% 0;
+}
+
+
+/* Desktop: smaller map markers (on top of the 75% marker / 80% label scale above) */
+@media (min-width: 1100px) {
+   .map .pin i {
+      width: 44px;
+      height: 44px;
+   }
+   .map .pin svg {
+      width: 23px;
+      height: 23px;
+   }
+   .map .pin-cluster i {
+      width: 38px;
+      height: 38px;
+   }
+   .map .pin span {
+      font-size: 14px;
+   }
+   .map .pin.pin-wisata.pin-animated i {
+      width: 40px;
+      height: 40px;
+   }
+}
+
+
+/* Map markers: remove the white outline around the needle, keep the filled shape */
+.pin-wisata .needle .body {
+   stroke: none;
+   stroke-width: 0;
+}
+
+
+/* Map view (all screen sizes): hide the service cards panel only while in map mode
+   (tab "Peta"). On Beranda the cards are visible. Stage rail and category buttons stay. */
+.app.map-mode .life .cards,
+.app.map-mode .life #servicecards,
+.app.map-mode .life .cards-vertical {
+   display: none !important;
+}
+
+
+/* Desktop map view: map full page width (centered), category buttons stacked vertically
+   at the top-right, overlapping the map. Stage rail sits below the map, centered. */
+@media (min-width: 1100px) {
+   .app.map-mode {
+      grid-template-columns: 0px minmax(0, 1fr) 0px 0px;
+      grid-template-areas: "top top top top" "map map map map" "life life life life";
+   }
+   .app.map-mode .side-portrait {
+      display: none;
+   }
+   .app.map-mode .map {
+      grid-area: map;
+      width: 100%;
+   }
+   .app.map-mode .map-canvas > img {
+      object-position: center center;
+   }
+   .app.map-mode .life {
+      grid-area: life;
+      position: static;
+      width: 100%;
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+      justify-self: center;
+   }
+   .app.map-mode .life-cats-wrap {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 8;
+   }
+   .app.map-mode .life-cats-arrow {
+      display: none;
+   }
+   .app.map-mode .life-cats {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+   }
+   .app.map-mode .life-cat {
+      text-align: center;
+      backdrop-filter: blur(6px);
+      background: rgba(13, 21, 54, 0.72);
+   }
+   .app.map-mode .life-cat.on {
+      background: #087a58;
+   }
+}
+
+/* Desktop map view: category buttons stacked at the bottom-right over the map */
+@media (min-width: 1100px) {
+   .app.map-mode .life-cats-wrap {
+      position: fixed;
+      top: auto;
+      left: auto;
+      right: 16px;
+      bottom: 16px;
+      z-index: 8;
+   }
+}
+
+/* Desktop map view: stage rail + show-all button overlaid at the bottom of the map
+   (centered, leaving room for the category stack at the bottom-right) */
+@media (min-width: 1100px) {
+   .app.map-mode .life {
+      position: static;
+      height: 0;
+      margin: 0;
+      padding: 0;
+   }
+   .app.map-mode .life > .life-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(760px, calc(100vw - 360px));
+      max-height: calc(100vh - 32px);
+      overflow: visible;
+      padding: 12px 20px 8px;
+      border-radius: 20px;
+      background: rgba(13, 21, 54, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 7;
+   }
+}
+
+
+/* ============================================================
+   LOGIN BUTTON (inside the tab group, last position)
+   ============================================================ */
+/* Base: match the tab items, with an accent pill to stand out */
+.nav-login-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   flex-direction: column;
+   padding: 6px 10px;
+   border: 0;
+   background: none;
+   color: inherit;
+   font: inherit;
+   font-size: 12px;
+   line-height: 1.1;
+   cursor: pointer;
+   border-radius: 999px;
+   transition: background .25s ease, color .25s ease, transform .15s ease;
+}
+.nav-login-btn svg {
+   flex-shrink: 0;
+   width: 24px;
+   height: 24px;
+}
+.nav-login-btn:hover {
+   background: #ffffff1a;
+}
+.nav-login-btn:active {
+   transform: scale(0.95);
+}
+.nav-login-btn:focus-visible {
+   outline: 2px solid #7fb0ff;
+   outline-offset: 2px;
+}
+
+/* Desktop header dock: row layout like the tab links, with an accent pill */
+.nav-morph-container.docked-header .nav-login-btn {
+   flex-direction: row;
+   gap: 8px;
+   padding: 8px 18px;
+   border-radius: 999px;
+   background: #087a58;
+   color: #fff;
+   font-weight: 600;
+}
+.nav-morph-container.docked-header .nav-login-btn svg {
+   width: 20px;
+   height: 20px;
+}
+.nav-morph-container.docked-header .nav-login-btn:hover {
+   background: #0b936b;
+}
+
+/* Desktop map dock: compact row to match the smaller map pills */
+.nav-morph-container.docked-map .nav-login-btn {
+   flex-direction: row;
+   gap: 6px;
+   padding: 6px 14px;
+   font-size: 13px;
+   border-radius: 999px;
+   background: #087a58;
+   color: #fff;
+   font-weight: 600;
+}
+.nav-morph-container.docked-map .nav-login-btn svg {
+   width: 18px;
+   height: 18px;
+}
+.nav-morph-container.docked-map .nav-login-btn:hover {
+   background: #0b936b;
+}
+
+/* Signed-in state: avatar + first name */
+.nav-user-btn {
+   gap: 6px;
+}
+.nav-user-avatar {
+   width: 26px;
+   height: 26px;
+   border-radius: 50%;
+   object-fit: cover;
+   border: 1.5px solid rgba(255, 255, 255, 0.65);
+   background: #26439f;
+   flex-shrink: 0;
+}
+.nav-user-name {
+   max-width: 84px;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+.nav-login-btn:disabled {
+   opacity: 0.6;
+   cursor: progress;
+}
+
+/* Desktop docks: slightly larger avatar */
+.nav-morph-container.docked-header .nav-user-avatar,
+.nav-morph-container.docked-map .nav-user-avatar {
+   width: 24px;
+   height: 24px;
 }

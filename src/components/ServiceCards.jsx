@@ -49,7 +49,7 @@ export default function ServiceCards({ stage, activeServiceId }) {
       }))
 
   return (
-    <section id='servicecards' key={String(stage)} className="cards debug2">
+    <section id='servicecards' key={String(stage)} className="cards xdebug2">
       {displayItems.map((item, i) => (
         <button
           className={`card${activeServiceId === item.id ? ' active' : ''}`}

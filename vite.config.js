@@ -32,6 +32,9 @@ function terminalTitlePlugin() {
 }
 
 export default defineConfig({
+  define: {
+    __VITE_CWD__: JSON.stringify(process.cwd()),
+  },
   plugins: [react(), terminalTitlePlugin()],
   server: {
     host: true,

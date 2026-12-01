@@ -9,6 +9,7 @@ import DebugWidth from './components/DebugWidth'
 import DebugOverlay from './components/DebugOverlay'
 import ServicesTable from './components/ServicesTable'
 import TabBar from './components/TabBar'
+import { getStoredUser, googleSignIn, googleSignOut } from './auth'
 
 const KTP_STAGE = 2
 
@@ -19,6 +20,29 @@ export default function App() {
   const [tab, setTab] = useState('Beranda')
   // Active life category button (Siklus hidup warga / Pariwisata / Industri / Dinas)
   const [cat, setCat] = useState('Siklus hidup warga')
+
+  // Google SSO auth state (restored from localStorage on load)
+  const [user, setUser] = useState(() => getStoredUser())
+  const [authBusy, setAuthBusy] = useState(false)
+
+  const handleLogin = async () => {
+    setAuthBusy(true)
+    try {
+      const u = await googleSignIn()
+      setUser(u)
+    } catch (err) {
+      console.warn('Google sign-in failed:', err?.message || err)
+      // Surface a lightweight alert so the user knows why nothing happened.
+      if (typeof window !== 'undefined') window.alert(err?.message || 'Gagal masuk dengan Google.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const handleLogout = () => {
+    googleSignOut()
+    setUser(null)
+  }
 
   // Map marker click: highlight only, do not change lifecycle stage
   const handlePinClick = (pin) => {
@@ -94,7 +118,7 @@ export default function App() {
 
       {/* Single persistent morphing TabBar (ghost glide animation between header center and top-left map pill) */}
       <div className={`nav-morph-container ${isMapMode ? 'docked-map' : 'docked-header'}`}>
-        <TabBar active={tab} onChange={setTab} />
+        <TabBar active={tab} onChange={setTab} user={user} onLogin={handleLogin} onLogout={handleLogout} authBusy={authBusy} />
       </div>
 
       <Header>
@@ -126,7 +150,7 @@ export default function App() {
 
       {/* Mobile bottom navigation */}
       <div className="mobile-bottom-tabs debug2">
-        <TabBar active={tab} onChange={setTab} />
+        <TabBar active={tab} onChange={setTab} user={user} onLogin={handleLogin} onLogout={handleLogout} authBusy={authBusy} />
       </div>
 
       <img className="side-portrait right" src={portraitRight} alt="Wakil Bupati Lamongan" />

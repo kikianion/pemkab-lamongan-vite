@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon, { Lines } from './Icon'
 import ServiceCards from './ServiceCards'
 import { STAGES, TOURISM, INDUSTRI, DINAS } from '../data'
@@ -20,6 +20,33 @@ const LIST_PANELS = {
 export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, setCat: setCatProp }) {
   const x0 = useRef(null)
   const catsRef = useRef(null)
+  const wrapRef = useRef(null)
+  const lastPos = useRef({ rect: null, map: null })
+
+  // FLIP: when switching Beranda <-> Peta the category buttons jump between layouts
+  // (in-flow row <-> floating overlay). Animate them from their old position to the new one.
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const map = !!document.querySelector('.app.map-mode')
+    const rect = el.getBoundingClientRect()
+    const prev = lastPos.current
+    if (prev.rect && prev.map !== map && typeof el.animate === 'function'
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const dx = prev.rect.left - rect.left
+      const dy = prev.rect.top - rect.top
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        el.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.6 },
+            { transform: 'translate(0, 0)', opacity: 1 },
+          ],
+          { duration: 600, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+        )
+      }
+    }
+    lastPos.current = { rect, map }
+  })
   const scrollCats = (dir) => {
     const el = catsRef.current
     if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: 'smooth' })
@@ -57,7 +84,7 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
   const go = (k) => setCur(Math.max(0, Math.min(STAGES.length - 1, k)))
 
   return (
-    <section className="life debug2" aria-label="Siklus hidup warga" id="life">
+    <section className="life xdebug2" aria-label="Siklus hidup warga" id="life">
       <div className="life-cats-wrap">
       <button type="button" className="life-cats-arrow l" aria-label="Kategori sebelumnya" onClick={() => scrollCats(-1)}><Chevron d="m15 5-7 7 7 7" /></button>
       <div ref={catsRef} className="life-cats xdebug2" role="tablist" aria-label="Kategori" id="life-cats">
