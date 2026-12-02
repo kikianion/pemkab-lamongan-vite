@@ -21,7 +21,58 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
   const x0 = useRef(null)
   const catsRef = useRef(null)
   const wrapRef = useRef(null)
+  const railRef = useRef(null)
   const lastPos = useRef({ rect: null, map: null })
+
+  // Desktop only: scale the stage icons down (preserving proportion) when the
+  // rail is too crowded for the fixed --ic size. Writes --ic-scale on the rail.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail || typeof ResizeObserver === 'undefined') return
+    const DESKTOP = window.matchMedia('(min-width: 768px)')
+
+    const measure = () => {
+      const items = rail.querySelectorAll('.item')
+      const n = items.length
+      if (!n) return
+      if (!DESKTOP.matches) {
+        rail.style.removeProperty('--ic-scale')
+        return
+      }
+      // Natural icon size from the CSS variable on .life
+      const lifeEl = rail.closest('.life') || rail
+      const cs = getComputedStyle(lifeEl)
+      const icStr = cs.getPropertyValue('--ic').trim()
+      const ic = parseFloat(icStr) || 58
+      // Usable content width per item (border-box minus horizontal padding),
+      // so the icon fits inside the padded frame with its breathing gap.
+      const itemCs = getComputedStyle(items[0])
+      const padX = parseFloat(itemCs.paddingLeft) + parseFloat(itemCs.paddingRight)
+      const colW = items[0].getBoundingClientRect().width - padX
+      if (!colW) return
+      // Leave a small breathing gap between circles; never scale up above 1.
+      const target = Math.min(1, (colW * 0.92) / ic)
+      rail.style.setProperty('--ic-scale', String(Math.max(0.4, target)))
+    }
+
+    let raf = 0
+    const schedule = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => { raf = 0; measure() })
+    }
+    const ro = new ResizeObserver(schedule)
+    ro.observe(rail)
+    Array.from(rail.querySelectorAll('.item')).forEach((el) => ro.observe(el))
+    DESKTOP.addEventListener('change', schedule)
+    window.addEventListener('resize', schedule)
+    schedule()
+    return () => {
+      ro.disconnect()
+      DESKTOP.removeEventListener('change', schedule)
+      window.removeEventListener('resize', schedule)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
 
   // FLIP: when switching Beranda <-> Peta the category buttons jump between layouts
   // (in-flow row <-> floating overlay). Animate them from their old position to the new one.
@@ -87,7 +138,7 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
     <section className="life xdebug2" aria-label="Siklus hidup warga" id="life">
       <div className="life-cats-wrap">
       <button type="button" className="life-cats-arrow l" aria-label="Kategori sebelumnya" onClick={() => scrollCats(-1)}><Chevron d="m15 5-7 7 7 7" /></button>
-      <div ref={catsRef} className="life-cats xdebug2" role="tablist" aria-label="Kategori" id="life-cats">
+      <div ref={catsRef} className="life-cats debug2" role="tablist" aria-label="Kategori" id="life-cats">
         {CATEGORIES.map((c) => (
           <button
             key={c}
@@ -121,8 +172,9 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
         </button>
       </div>
 
-      <div className="life-body xdebug2">
+      <div className="life-body debug2">
       <div
+        ref={railRef}
         className="rail"
         onPointerDown={(e) => (x0.current = e.clientX)}
         onPointerUp={(e) => {
@@ -136,7 +188,8 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
         {STAGES.map((s, k) => (
           <button
             key={k}
-            className={`item${k === curNum ? ' on' : ''}${curNum >= 0 && k < curNum ? ' done' : ''}`}
+            id={'life-stage-btn'+k}
+            className={`debug2 item${k === curNum ? ' on' : ''}${curNum >= 0 && k < curNum ? ' done' : ''}`}
             aria-pressed={k === curNum}
             onClick={() => go(k)}
           >

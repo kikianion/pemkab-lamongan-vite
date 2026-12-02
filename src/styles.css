@@ -2281,6 +2281,23 @@ body.debug-ui2 .debug2 {
    outline: 1px dashed var(--debug2-color-fg);
    outline-offset: -2px
 }
+
+/* Level-2 screen-size badge (bottom-left, floating) */
+.debug-screen-badge {
+   position: fixed;
+   left: 10px;
+   bottom: 10px;
+   z-index: 2147483647;
+   pointer-events: none;
+   padding: 4px 10px;
+   font: 700 13px/1.2 ui-monospace, monospace;
+   color: #dff;
+   background: #000e;
+   border: 1px solid #0ff;
+   border-radius: 5px;
+   box-shadow: 0 0 10px #0ff4, inset 0 0 6px #0ff2;
+   white-space: nowrap;
+}
 body.debug-ui2 [data-debug-pseudo="before"]::before,
 body.debug-ui2 [data-debug-pseudo="after"]::after {
    font-size: .9rem;
@@ -2315,6 +2332,51 @@ body.debug-ui [data-debug-hover] {
    font-weight: 400
 }
 
+/* Floating debug panel (top-left). Rendered only when a debug level is active. */
+.debug-panel {
+   position: fixed;
+   z-index: 2147483647;
+   min-width: 150px;
+   padding: 8px 10px;
+   font: 600 12px/1.4 ui-monospace, monospace;
+   color: #bff;
+   background: rgba(0, 0, 0, 0.5);
+   border: 1px solid #0ff6;
+   border-radius: 6px;
+   box-shadow: 0 4px 16px #0006;
+   opacity: .5;
+   -webkit-backdrop-filter: blur(2px);
+   backdrop-filter: blur(2px);
+   user-select: none;
+}
+.debug-panel:hover {
+   opacity: 1;
+}
+.debug-panel__title {
+   margin: -8px -10px 6px;
+   padding: 8px 10px 4px;
+   font-size: 11px;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: #0ff;
+   opacity: .85;
+   cursor: grab;
+   touch-action: none;
+   user-select: none;
+}
+.debug-panel__title:active {
+   cursor: grabbing;
+}
+.debug-panel__row {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   cursor: pointer;
+}
+.debug-panel__row code {
+   font-size: 10px;
+   color: #fc6;
+}
 /* Debug (ServiceCards): dedicated self-contained label.
    Sets its own position:relative so it works even though the
    shared anchor rule above is disabled (xposition). */
@@ -2741,7 +2803,7 @@ body.debug-ui [data-debug-hover] {
    flex: 1 1 0;
    min-width: 0;
    margin: 0;
-   padding: 0;
+   padding: 0 6px;
    border: 0;
    border-radius: 0;
    background: none;
@@ -2754,8 +2816,8 @@ body.debug-ui [data-debug-hover] {
    content: "";
    position: absolute;
    z-index: -1;
-   left: -2px;
-   right: -2px;
+   left: 0;
+   right: 0;
    top: calc(var(--lift) * -1 + 4px);
    bottom: calc(var(--card-ext) * -1);
    background: linear-gradient(#3a2b86, #1d2257 60%, #1b2152);
@@ -2775,11 +2837,19 @@ body.debug-ui [data-debug-hover] {
 .life .item.on .ic {
    width: var(--ic);
    height: var(--ic);
+   transform: scale(var(--ic-scale, 1));
+   transform-origin: center top;
    transition: transform .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 
 .life .item.on .ic {
-   transform: scale(1.04);
+   transform: scale(calc(1.04 * var(--ic-scale, 1)));
+}
+
+/* Make stage glyphs 70% of their original size to reduce crowding inside the rail */
+.life .item .ic svg {
+   width: 70%;
+   height: 70%;
 }
 
 .life .item .lb,
@@ -2855,8 +2925,8 @@ body.debug-ui [data-debug-hover] {
    }
 
    .life .item .ic svg {
-      width: 23px;
-      height: 23px;
+      width: 70%;
+      height: 70%;
    }
 }
 

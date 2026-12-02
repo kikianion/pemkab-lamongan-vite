@@ -33,9 +33,25 @@ function pseudoInUse(el, pseudo) {
  * own top-left (static position) and never changes any box size.
  * Only the small hover tooltip is rendered by this component.
  */
+function bpLabel(w) {
+  if (w >= 1100) return 'desktop'
+  if (w >= 768) return 'tablet'
+  return 'mobile'
+}
+
 export default function DebugOverlay({ level = 1 }) {
   const [info, setInfo] = useState(null)
   const rootRef = useRef(null)
+  const [vw, setVw] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 0))
+
+  // Track viewport width for the level-2 screen-size badge
+  useEffect(() => {
+    if (level !== 2) return
+    const onResize = () => setVw(window.innerWidth)
+    onResize()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [level])
 
   useEffect(() => {
     document.body.classList.add(level === 2 ? 'debug-ui2' : 'debug-ui')
@@ -132,6 +148,9 @@ export default function DebugOverlay({ level = 1 }) {
 
   return (
     <div ref={rootRef} className="debug-overlay">
+      {level === 2 && vw > 0 && (
+        <div className="debug-screen-badge">{vw}px {bpLabel(vw)}</div>
+      )}
       {cwd && <div className="debug-cwd">{cwd}</div>}
       {info && (
         <div className="debug-overlay__tip" style={{ left: tipLeft, top: tipTop }}>
