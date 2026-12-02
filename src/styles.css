@@ -88,6 +88,33 @@ button {
    padding-bottom: 10px
 }
 
+/* Portal link (tablet/mobile): centered on the header bottom border; desktop hides this slot */
+.portal-link-slot {
+   position: absolute;
+   left: 50%;
+   bottom: 0;
+   transform: translate(-50%, 50%);
+   z-index: 11;
+}
+
+.portal-link-slot .portal-link {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   width: max-content;
+   padding: 6px 14px;
+   border-radius: 6px;
+   background: #0b78b8;
+   color: #fff;
+   font-size: 11px;
+   font-weight: 700;
+   letter-spacing: 0.02em;
+   text-transform: uppercase;
+   text-decoration: none;
+   white-space: nowrap;
+   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
 /* Header: glowing gradient underline at bottom edge of .top */
 .top::after {
    content: "";
@@ -1979,6 +2006,45 @@ button {
    }
 
    .nav-morph-container.docked-header .tabs a.on::before {
+      display: none;
+   }
+
+   /* Desktop uses the link inside nav container; hide header slot copy */
+   .portal-link-slot {
+      display: none;
+   }
+
+   /* Portal link: below tabbar, centered relative to it, desktop only */
+   .nav-morph-container .portal-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: absolute;
+      top: calc(80px - 5.75px); /* header: 28 pad + 52 search + 28 pad - 28 container top; minus half of 1.5px border */
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: max-content;
+      margin: 0;
+      padding: 7px 16px;
+      border-radius: 6px;
+      background: #0b78b8;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: background 0.2s, transform 0.2s, opacity 0.3s;
+   }
+
+   .nav-morph-container .portal-link:hover {
+      background: #0e8fd9;
+      transform: translate(-50%, calc(-50% - 1px));
+   }
+
+   .nav-morph-container.docked-map .portal-link {
       display: none;
    }
 

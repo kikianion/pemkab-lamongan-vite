@@ -3,6 +3,7 @@ import left from '../assets/portrait-left.jpg'
 import right from '../assets/portrait-right.jpg'
 import frontLogo from '../assets/front-logo.gif'
 import { fetchWebSettings } from '../api'
+import PortalLink from './PortalLink'
 
 const DEFAULT_TITLE = 'PEMKAB LAMONGAN'
 
@@ -91,6 +92,11 @@ export default function Header({ children, navSlot }) {
       {/* Target anchor slot for the desktop navigation buttons */}
       <div className="tabs--header">
         {navSlot}
+      </div>
+
+      {/* Tablet/mobile copy of portal link (desktop uses the one in the nav container) */}
+      <div className="portal-link-slot">
+        <PortalLink />
       </div>
     </header>
   )

@@ -8,6 +8,7 @@ import LifeCycle from './components/LifeCycle'
 import DebugWidth from './components/DebugWidth'
 import DebugOverlay from './components/DebugOverlay'
 import DebugPanel from './components/DebugPanel'
+import PortalLink from './components/PortalLink'
 import ServicesTable from './components/ServicesTable'
 import TabBar from './components/TabBar'
 import { getStoredUser, googleSignIn, googleSignOut } from './auth'
@@ -126,6 +127,7 @@ export default function App() {
       {/* Single persistent morphing TabBar (ghost glide animation between header center and top-left map pill) */}
       <div className={`nav-morph-container ${isMapMode ? 'docked-map' : 'docked-header'}`}>
         <TabBar active={tab} onChange={setTab} user={user} onLogin={handleLogin} onLogout={handleLogout} authBusy={authBusy} />
+        <PortalLink />
       </div>
 
       <Header>
