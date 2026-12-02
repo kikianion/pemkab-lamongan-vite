@@ -7,6 +7,7 @@ import MapSection from './components/MapSection'
 import LifeCycle from './components/LifeCycle'
 import DebugWidth from './components/DebugWidth'
 import DebugOverlay from './components/DebugOverlay'
+import DebugPanel from './components/DebugPanel'
 import ServicesTable from './components/ServicesTable'
 import TabBar from './components/TabBar'
 import { getStoredUser, googleSignIn, googleSignOut } from './auth'
@@ -20,6 +21,12 @@ export default function App() {
   const [tab, setTab] = useState('Beranda')
   // Active life category button (Siklus hidup warga / Pariwisata / Industri / Dinas)
   const [cat, setCat] = useState('Siklus hidup warga')
+
+  // Debug session active (panel visible). Initialised from env so existing
+  // VITE_DEBUG_UI usage keeps working. `debug2` toggles the debug2 overlay only.
+  const debugEnv = import.meta.env.VITE_DEBUG_UI
+  const [debugActive] = useState(() => debugEnv === 'true' || debugEnv === '1' || debugEnv === '2')
+  const [debug2, setDebug2] = useState(() => debugEnv === '2')
 
   // Google SSO auth state (restored from localStorage on load)
   const [user, setUser] = useState(() => getStoredUser())
@@ -154,9 +161,8 @@ export default function App() {
       </div>
 
       <img className="side-portrait right" src={portraitRight} alt="Wakil Bupati Lamongan" />
-      {(import.meta.env.VITE_DEBUG_WIDTH === 'true' || import.meta.env.VITE_DEBUG_WIDTH === '1') && <DebugWidth />}
-      {(import.meta.env.VITE_DEBUG_UI === 'true' || import.meta.env.VITE_DEBUG_UI === '1') && <DebugOverlay level={1} />}
-      {import.meta.env.VITE_DEBUG_UI === '2' && <DebugOverlay level={2} />}
+      {debugActive && debug2 && <DebugOverlay level={2} />}
+      {debugActive && <DebugPanel checked={debug2} setChecked={setDebug2} />}
     </main>
   )
 }
