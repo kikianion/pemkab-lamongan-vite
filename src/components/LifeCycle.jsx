@@ -23,9 +23,13 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
   const wrapRef = useRef(null)
   const railRef = useRef(null)
   const lastPos = useRef({ rect: null, map: null })
+  // Active category can be controlled by parent (so the map can filter by it)
+  const [catLocal, setCatLocal] = useState(CATEGORIES[0])
+  const cat = catProp ?? catLocal
+  const setCat = setCatProp ?? setCatLocal
 
-  // Desktop only: scale the stage icons down (preserving proportion) when the
-  // rail is too crowded for the fixed --ic size. Writes --ic-scale on the rail.
+  // Scale stage icons (desktop) and labels (all viewports) proportionally when the
+  // rail is too narrow for their natural sizes. Writes --ic-scale and --lb-scale on the rail.
   useEffect(() => {
     const rail = railRef.current
     if (!rail || typeof ResizeObserver === 'undefined') return
@@ -35,24 +39,39 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
       const items = rail.querySelectorAll('.item')
       const n = items.length
       if (!n) return
-      if (!DESKTOP.matches) {
-        rail.style.removeProperty('--ic-scale')
-        return
-      }
-      // Natural icon size from the CSS variable on .life
-      const lifeEl = rail.closest('.life') || rail
-      const cs = getComputedStyle(lifeEl)
-      const icStr = cs.getPropertyValue('--ic').trim()
-      const ic = parseFloat(icStr) || 58
       // Usable content width per item (border-box minus horizontal padding),
-      // so the icon fits inside the padded frame with its breathing gap.
+      // so icons and labels fit inside the padded frame with a breathing gap.
       const itemCs = getComputedStyle(items[0])
       const padX = parseFloat(itemCs.paddingLeft) + parseFloat(itemCs.paddingRight)
       const colW = items[0].getBoundingClientRect().width - padX
       if (!colW) return
-      // Leave a small breathing gap between circles; never scale up above 1.
-      const target = Math.min(1, (colW * 0.92) / ic)
-      rail.style.setProperty('--ic-scale', String(Math.max(0.4, target)))
+
+      if (!DESKTOP.matches) {
+        rail.style.removeProperty('--ic-scale')
+      } else {
+        // Natural icon size from the CSS variable on .life
+        const lifeEl = rail.closest('.life') || rail
+        const cs = getComputedStyle(lifeEl)
+        const icStr = cs.getPropertyValue('--ic').trim()
+        const ic = parseFloat(icStr) || 58
+        // Leave a small breathing gap between circles; never scale up above 1.
+        const target = Math.min(1, (colW * 0.92) / ic)
+        rail.style.setProperty('--ic-scale', String(Math.max(0.4, target)))
+      }
+
+      // Measure natural (unscaled) label widths in the same frame (no paint occurs in between)
+      // and shrink --lb-scale uniformly so no stage label collides with its neighbor.
+      const spans = rail.querySelectorAll('.lb > span')
+      if (spans.length) {
+        rail.style.setProperty('--lb-scale', '1')
+        let maxW = 0
+        spans.forEach((sp) => {
+          const w = sp.scrollWidth
+          if (w > maxW) maxW = w
+        })
+        const lbScale = maxW > 0 ? Math.min(1, Math.max(0.55, (colW * 0.94) / maxW)) : 1
+        rail.style.setProperty('--lb-scale', lbScale.toFixed(3))
+      }
     }
 
     let raf = 0
@@ -72,7 +91,7 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
       window.removeEventListener('resize', schedule)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [cat])
 
   // FLIP: when switching Beranda <-> Peta the category buttons jump between layouts
   // (in-flow row <-> floating overlay). Animate them from their old position to the new one.
@@ -102,10 +121,6 @@ export default function LifeCycle({ cur, setCur, activeServiceId, cat: catProp, 
     const el = catsRef.current
     if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: 'smooth' })
   }
-  // Active category can be controlled by parent (so the map can filter by it)
-  const [catLocal, setCatLocal] = useState(CATEGORIES[0])
-  const cat = catProp ?? catLocal
-  const setCat = setCatProp ?? setCatLocal
   const [apiTourism, setApiTourism] = useState(null)
 
   useEffect(() => {

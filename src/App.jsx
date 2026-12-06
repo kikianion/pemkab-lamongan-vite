@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sprite from './components/Sprite'
 import portraitLeft from './assets/portrait-left.jpg'
 import portraitRight from './assets/portrait-right.jpg'
@@ -14,6 +14,7 @@ import TabBar from './components/TabBar'
 import { getStoredUser, googleSignIn, googleSignOut } from './auth'
 
 const KTP_STAGE = 2
+const DEBUG2_STORAGE_KEY = 'snapgent-debug2-overlay'
 
 export default function App() {
   const [stage, setStage] = useState(KTP_STAGE)
@@ -27,7 +28,20 @@ export default function App() {
   // VITE_DEBUG_UI usage keeps working. `debug2` toggles the debug2 overlay only.
   const debugEnv = import.meta.env.VITE_DEBUG_UI
   const [debugActive] = useState(() => debugEnv === 'true' || debugEnv === '1' || debugEnv === '2')
-  const [debug2, setDebug2] = useState(() => debugEnv === '2')
+  const [debug2, setDebug2] = useState(() => {
+    try {
+      const saved = localStorage.getItem(DEBUG2_STORAGE_KEY)
+      if (saved === 'true' || saved === 'false') return saved === 'true'
+    } catch {}
+    return debugEnv === '2'
+  })
+
+  useEffect(() => {
+    if (!debugActive) return
+    try {
+      localStorage.setItem(DEBUG2_STORAGE_KEY, String(debug2))
+    } catch {}
+  }, [debugActive, debug2])
 
   // Google SSO auth state (restored from localStorage on load)
   const [user, setUser] = useState(() => getStoredUser())
@@ -163,6 +177,7 @@ export default function App() {
       </div>
 
       <img className="side-portrait right" src={portraitRight} alt="Wakil Bupati Lamongan" />
+      <footer className="app-footer">Diskominfo Kabupaten Lamongan &copy;2027</footer>
       {debugActive && debug2 && <DebugOverlay level={2} />}
       {debugActive && <DebugPanel checked={debug2} setChecked={setDebug2} />}
     </main>

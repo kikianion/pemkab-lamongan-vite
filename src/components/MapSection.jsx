@@ -13,18 +13,41 @@ const PAN_STEP = 40
 const CAR_PLAY_KEY = 'mapCarAnimation'
 const NO_PINS = []
 
-// The SVG viewBox ratio. The <img> letterboxes the SVG (centered) inside the canvas, so pin
-// percentages from the backend (relative to the image itself) must be mapped onto the drawn area.
+// The SVG viewBox ratio. The <img> letterboxes the SVG inside the canvas (with CSS object-fit: contain
+// and responsive object-position), so pin percentages relative to the image itself must be mapped onto
+// the actual drawn area using the image's computed object-position.
 const MAP_ASPECT = 1795 / 1806
 
-function fitToImage(x, y, w, h) {
+function parseAlignToken(tok, fallback = 0.5) {
+  if (!tok) return fallback
+  if (tok === 'left' || tok === 'top') return 0
+  if (tok === 'center') return 0.5
+  if (tok === 'right' || tok === 'bottom') return 1
+  if (tok.endsWith('%')) {
+    const n = parseFloat(tok)
+    return Number.isFinite(n) ? n / 100 : fallback
+  }
+  return fallback
+}
+
+function readObjectPosition(imgEl) {
+  if (!imgEl || typeof getComputedStyle !== 'function') return { ax: 0.5, ay: 0.5 }
+  const pos = getComputedStyle(imgEl).objectPosition || ''
+  const parts = pos.trim().split(/\s+/)
+  return {
+    ax: parseAlignToken(parts[0], 0.5),
+    ay: parseAlignToken(parts[1] ?? parts[0], 0.5),
+  }
+}
+
+function fitToImage(x, y, w, h, ax = 0.5, ay = 0.5) {
   if (!w || !h) return { left: x, top: y }
   let cw = w
   let ch = h
   if (w / h > MAP_ASPECT) cw = h * MAP_ASPECT
   else ch = w / MAP_ASPECT
-  const ox = (w - cw) / 2
-  const oy = (h - ch) / 2
+  const ox = (w - cw) * ax
+  const oy = (h - ch) * ay
   return {
     left: ((ox + (x / 100) * cw) / w) * 100,
     top: ((oy + (y / 100) * ch) / h) * 100,
@@ -75,7 +98,8 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
   const [other, setOther] = useState([]) // Industri / Dinas markers (active category only)
   const [openCluster, setOpenCluster] = useState(null)
   const canvasRef = useRef(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
+  const imgRef = useRef(null)
+  const [size, setSize] = useState({ w: 0, h: 0, ax: 0.5, ay: 0.5 })
   const [carPlaying, setCarPlaying] = useState(() => {
     try { return localStorage.getItem(CAR_PLAY_KEY) !== 'paused' } catch { return true }
   })
@@ -89,16 +113,34 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
   const [isDesktop, setIsDesktop] = useState(false)
   const drag = useRef(null)
 
-  // Track unscaled canvas size (px) so clustering can measure on-screen pin distance
+  // Track unscaled canvas size (px) and <img> object-position so pins and clustering stay locked to the SVG
   useEffect(() => {
     const el = canvasRef.current
     if (!el) return undefined
-    const update = () => setSize({ w: el.clientWidth, h: el.clientHeight })
+    const update = () => {
+      const w = el.clientWidth
+      const h = el.clientHeight
+      const { ax, ay } = readObjectPosition(imgRef.current)
+      setSize((prev) => (prev.w === w && prev.h === h && prev.ax === ax && prev.ay === ay ? prev : { w, h, ax, ay }))
+    }
     update()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
+    let ro
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(update)
+      ro.observe(el)
+    }
+    let mo
+    const appEl = el.closest('.app')
+    if (appEl && typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(update)
+      mo.observe(appEl, { attributes: true, attributeFilter: ['class'] })
+    }
+    window.addEventListener('resize', update)
+    return () => {
+      ro?.disconnect()
+      mo?.disconnect()
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
   useEffect(() => {
@@ -276,17 +318,18 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
 
   // Merge dense pins into clusters (only pins that are currently visible and not highlighted)
   const wisataFitted = useMemo(
-    () => wisata.map((p) => ({ ...p, ...fitToImage(p.left, p.top, size.w, size.h) })),
+    () => wisata.map((p) => ({ ...p, ...fitToImage(p.left, p.top, size.w, size.h, size.ax, size.ay) })),
     [wisata, size],
   )
   const servicesFitted = useMemo(
-    () => markers.map((p) => (p.geo ? { ...p, ...fitToImage(p.left, p.top, size.w, size.h) } : p)),
+    () => markers.map((p) => ({ ...p, ...fitToImage(p.left, p.top, size.w, size.h, size.ax, size.ay) })),
     [markers, size],
   )
   const otherFitted = useMemo(
-    () => other.map((p) => ({ ...p, ...fitToImage(p.left, p.top, size.w, size.h) })),
+    () => other.map((p) => ({ ...p, ...fitToImage(p.left, p.top, size.w, size.h, size.ax, size.ay) })),
     [other, size],
   )
+  const carAspect = `${size.ax <= 0.01 ? 'xMin' : size.ax >= 0.99 ? 'xMax' : 'xMid'}${size.ay <= 0.01 ? 'YMin' : size.ay >= 0.99 ? 'YMax' : 'YMid'} meet`
   const activePins = showServices ? servicesFitted : showWisata ? wisataFitted : (showIndustri || showDinas) ? otherFitted : NO_PINS
   const { singles, clusters } = useMemo(() => {
     const visible = (p) => {
@@ -318,8 +361,8 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
         className="map-canvas"
         style={{ transform: `scale(${scale}) translate(${offset.x}px, ${offset.y}px)` }}
       >
-        <img src={map} alt="Peta Kabupaten Lamongan" draggable={false} />
-        <CarAnimation playing={carPlaying} />
+        <img ref={imgRef} src={map} alt="Peta Kabupaten Lamongan" draggable={false} />
+        <CarAnimation playing={carPlaying} preserveAspectRatio={carAspect} />
         {showServices && singles.map((p) => {
           const matchQuery = !q || p.name.toLowerCase().includes(q)
           const matchStage = activeStageId === null || p.stage_id === activeStageId

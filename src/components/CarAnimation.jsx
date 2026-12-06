@@ -13,7 +13,7 @@ const START = 'translate(705,883) rotate(-1.4)'
 
 export const CAR_ANIMATION_ENABLED = ANIMATE
 
-export default function CarAnimation({ playing = true }) {
+export default function CarAnimation({ playing = true, preserveAspectRatio = 'xMidYMid meet' }) {
   const svgRef = useRef(null)
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function CarAnimation({ playing = true }) {
       ref={svgRef}
       className='map-car'
       viewBox='335 59 1795 1806'
-      preserveAspectRatio='xMidYMid meet'
+      preserveAspectRatio={preserveAspectRatio}
       aria-hidden='true'
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
     >
