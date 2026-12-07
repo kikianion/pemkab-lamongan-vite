@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-splash="loading">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,8 +10,95 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html[data-splash="loading"],
+    html[data-splash="loading"] body {
+      overflow: hidden;
+    }
+    html[data-splash="loading"] #root,
+    html[data-splash="loading"] body > :not(#initial-splash):not(#root) {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    html[data-splash="loading"] #root * {
+      animation-play-state: paused !important;
+    }
+    #initial-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #16275b 0%, #0d1740 55%, #070c24 100%);
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+    #initial-splash img {
+      width: min(72vw, 340px);
+      height: auto;
+      max-height: 70dvh;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: filter;
+      opacity: 0;
+    }
+    #initial-splash img.splash-img-ready {
+      opacity: 1;
+      animation: splashLogoGlowPulse 1.2s ease-in-out 3.75s infinite;
+    }
+    @keyframes splashLogoGlowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(45, 180, 235, 0.25)) drop-shadow(0 0 20px rgba(38, 130, 220, 0.15));
+      }
+      50% {
+        filter: drop-shadow(0 0 24px rgba(72, 214, 255, 0.95)) drop-shadow(0 0 52px rgba(38, 148, 255, 0.7));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #initial-splash img.splash-img-ready {
+        animation: none;
+      }
+    }
+    #initial-splash.splash-fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body>
+  <div id="initial-splash" role="status" aria-live="polite" aria-label="Memuat halaman">
+    <img id="initial-splash-img" src="/src/assets/loader1.svg" alt="Lamongan Megilan" decoding="sync" fetchpriority="high" />
+  </div>
+  <script>
+    (function () {
+      var img = document.getElementById('initial-splash-img');
+      if (!img) return;
+      var src = img.getAttribute('src');
+      if (!src) return;
+      img.removeAttribute('src');
+
+      function show() {
+        window.__SPLASH_START__ = performance.now();
+        img.classList.add('splash-img-ready');
+      }
+
+      fetch(src)
+        .then(function (r) { return r.blob(); })
+        .then(function (blob) {
+          var blobUrl = URL.createObjectURL(blob);
+          window.__SPLASH_BLOB_URL__ = blobUrl;
+          img.addEventListener('load', show, { once: true });
+          img.src = blobUrl;
+        })
+        .catch(function () {
+          img.addEventListener('load', show, { once: true });
+          img.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+        });
+    })();
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
   <script src="/plugins/sienna-accessibility/sienna-accessibility.umd.js" data-asw-lang="id" defer></script>

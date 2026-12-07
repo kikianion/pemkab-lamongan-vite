@@ -107,3 +107,25 @@ export async function fetchTourism() {
     return null
   }
 }
+
+const MARKER_DETAIL_PATH = {
+  service: 'services',
+  pariwisata: 'pariwisata',
+  industri: 'industri',
+  dinas: 'dinas',
+}
+
+// Fetch latest full detail (including description/deskripsi) for a clicked map marker.
+export async function fetchMarkerDetail(entityType, rawId) {
+  if (!USE_API || rawId === null || rawId === undefined) return null
+  const segment = MARKER_DETAIL_PATH[entityType]
+  if (!segment) return null
+  try {
+    const res = await fetch(`${API_BASE}/${segment}/${encodeURIComponent(rawId)}`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.json()
+  } catch (err) {
+    console.warn(`Failed to load ${entityType} detail from API`, err)
+    return null
+  }
+}

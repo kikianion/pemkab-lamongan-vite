@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pemkab Lamongan — Spec &amp; Task Monitor</title>
+  <style>
+    :root {
+      --bg-0: #070c24;
+      --bg-1: #0d1740;
+      --bg-2: #142254;
+      --card: rgba(20, 34, 84, 0.72);
+      --card-border: rgba(114, 166, 255, 0.18);
+      --ink: #eef4ff;
+      --muted: #93a6d4;
+      --cyan: #48d6ff;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 0%, #172b6b 0%, var(--bg-1) 42%, var(--bg-0) 100%);
+      line-height: 1.55;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 12, 36, 0.82);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+    .nav-tab:hover:not(.active) {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .live-pill.polling {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--amber);
+    }
+    .live-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .btn {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* KPI / Progress Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      backdrop-filter: blur(8px);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #34d399);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Section progress grid */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .mod-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .mod-pct {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      background: rgba(7, 12, 36, 0.65);
+      border: 1px solid var(--card-border);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .global-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(7, 12, 36, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-width: 240px;
+      max-width: 340px;
+      flex: 1 1 220px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .global-search:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(72, 214, 255, 0.16);
+    }
+    .global-search-icon {
+      font-size: 0.85rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .global-search input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+      outline: none;
+      padding: 3px 0;
+    }
+    .global-search input::placeholder { color: var(--muted); }
+    .global-search-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(72, 214, 255, 0.14);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: none;
+    }
+    .global-search-count.show { display: inline-block; }
+    .global-search-clear {
+      border: 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .global-search-clear.show { display: inline-flex; }
+    .global-search-clear:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .sort-select {
+      background: rgba(7, 12, 36, 0.78);
+      border: 1px solid var(--card-border);
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .sort-select:focus { border-color: var(--cyan); }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: #a7c5f8;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .task-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .spec-section-card {
+      background: rgba(7, 12, 36, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .spec-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .spec-section-head h2 {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    .arch-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #cfe6ff;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: rgba(72, 214, 255, 0.16);
+      border-color: var(--cyan);
+      color: var(--ink);
+    }
+
+    /* Status Columns (Kanban) */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .board-grid { grid-template-columns: 1fr; }
+    }
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .badge-pending { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .badge-done { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+
+    .task-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(7, 12, 36, 0.55);
+      border: 1px solid rgba(114, 166, 255, 0.12);
+      font-size: 0.87rem;
+    }
+    .task-item.done { opacity: 0.85; }
+    .check-icon {
+      flex-shrink: 0;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .check-icon.done {
+      background: rgba(52, 211, 153, 0.22);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+    }
+    .check-icon.pending {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--amber);
+    }
+    .task-meta {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      background: rgba(72, 214, 255, 0.12);
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .task-text code, .spec-body code {
+      background: rgba(72, 214, 255, 0.12);
+      color: #a5e8ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+    }
+
+    /* Checklist grouped view */
+    .checklist-group { margin-bottom: 18px; }
+
+    /* Spec Markdown Renderer */
+    .spec-body h1 { font-size: 1.55rem; margin: 0 0 14px; color: #fff; }
+    .spec-body h2 {
+      font-size: 1.18rem;
+      margin: 26px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--cyan);
+    }
+    .spec-body h3 { font-size: 1rem; margin: 18px 0 8px; color: #c7dcff; }
+    .spec-body p { margin: 8px 0; color: #dce7ff; }
+    .spec-body ul, .spec-body ol { margin: 8px 0 12px 22px; color: #dce7ff; }
+    .spec-body li { margin: 4px 0; }
+    .spec-body blockquote {
+      border-left: 3px solid var(--cyan);
+      background: rgba(72, 214, 255, 0.08);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      color: #cfe6ff;
+    }
+    .spec-body hr { border: 0; border-top: 1px solid var(--card-border); margin: 18px 0; }
+    .spec-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      display: block;
+    }
+    .spec-body th, .spec-body td {
+      border: 1px solid var(--card-border);
+      padding: 8px 11px;
+      text-align: left;
+    }
+    .spec-body th {
+      background: rgba(38, 67, 159, 0.45);
+      color: #fff;
+      font-weight: 600;
+    }
+    .spec-body tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+    .spec-body pre {
+      background: rgba(4, 8, 22, 0.85);
+      border: 1px solid var(--card-border);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 12px 0;
+      font-size: 0.82rem;
+    }
+    .mermaid-box {
+      position: relative;
+      background: rgba(6, 11, 30, 0.92);
+      border: 1px solid rgba(72, 214, 255, 0.28);
+      border-radius: 12px;
+      margin: 16px 0;
+      height: 62vh;
+      min-height: 420px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .mermaid-stage {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      position: relative;
+      overflow: hidden;
+    }
+    .mermaid-stage.panning { cursor: grabbing; }
+    .mermaid-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .mermaid-canvas svg {
+      display: block;
+      max-width: none !important;
+      height: auto;
+    }
+    .mermaid-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(7, 12, 36, 0.88);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+    }
+    .mermaid-ctrl-btn {
+      border: 0;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      min-width: 28px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mermaid-ctrl-btn:hover { background: rgba(72, 214, 255, 0.22); color: #fff; }
+    .mermaid-zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .mermaid-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 5;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(7, 12, 36, 0.78);
+      border: 1px solid rgba(114, 166, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 0.9rem;
+    }
+
+    /* Nullboard Minimalist Kanban View */
+    .nb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .nb-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .nb-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .nb-board {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+    }
+    .nb-list {
+      flex: 0 0 272px;
+      background: rgba(10, 18, 48, 0.82);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nb-list.nb-done {
+      border-color: rgba(52, 211, 153, 0.32);
+      background: rgba(8, 28, 38, 0.78);
+    }
+    .nb-list.drag-over {
+      border-color: var(--cyan);
+      background: rgba(30, 58, 138, 0.45);
+    }
+    .nb-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(114, 166, 255, 0.16);
+    }
+    .nb-list-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.01em;
+    }
+    .nb-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 36px;
+    }
+    .nb-note {
+      background: rgba(23, 39, 92, 0.72);
+      border: 1px solid rgba(114, 166, 255, 0.2);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+    .nb-note:hover { border-color: rgba(72, 214, 255, 0.45); }
+    .nb-note.collapsed .nb-note-body {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nb-ro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(72, 214, 255, 0.14);
+      border: 1px solid rgba(72, 214, 255, 0.35);
+      color: var(--cyan);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .nb-note-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .nb-mini-btn {
+      border: 0;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nb-mini-btn:hover { background: rgba(72, 214, 255, 0.22); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div>
+        <h1>pemkab-lamongan-vite</h1>
+        <span>Spec-Driven Development Monitor (SPEC.md &amp; TASKS.md)</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="nav-tab active" data-view="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="nav-tab" data-view="nullboard" role="tab" aria-selected="false">Nullboard</button>
+      <button class="nav-tab" data-view="board" role="tab" aria-selected="false">Status Columns</button>
+      <button class="nav-tab" data-view="spec" role="tab" aria-selected="false">SPEC.md</button>
+      <button class="nav-tab" data-view="arch" role="tab" aria-selected="false">Architecture</button>
+    </nav>
+
+    <div class="global-search" role="search">
+      <span class="global-search-icon" aria-hidden="true">🔍</span>
+      <input
+        id="global-search"
+        type="search"
+        placeholder="Search all pages (tasks, spec, date…)"
+        aria-label="Search across all dashboard pages"
+        autocomplete="off"
+      />
+      <span id="global-search-count" class="global-search-count"></span>
+      <button id="global-search-clear" type="button" class="global-search-clear" aria-label="Clear search" title="Clear search">✕</button>
+    </div>
+
+    <div class="status-group">
+      <span id="live-pill" class="live-pill"><span class="live-pulse"></span><span id="live-label">Connecting…</span></span>
+      <span id="last-sync">—</span>
+      <button id="refresh-btn" class="btn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- OVERVIEW VIEW -->
+    <section id="view-overview" class="view active">
+      <div class="hero-grid">
+        <div class="card">
+          <div class="kpi-label">Overall Completion</div>
+          <div class="kpi-value"><span id="kpi-pct">0%</span></div>
+          <div class="kpi-sub" id="kpi-ratio">0 of 0 tasks completed</div>
+          <div class="progress-track"><div id="kpi-bar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Implemented</div>
+          <div class="kpi-value" style="color:var(--emerald)" id="kpi-done">0</div>
+          <div class="kpi-sub">Checked <code>- [x]</code> in TASKS.md</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Pending / Planned</div>
+          <div class="kpi-value" style="color:var(--amber)" id="kpi-pending">0</div>
+          <div class="kpi-sub">Open <code>- [ ]</code> in TASKS.md</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Modules Tracked</div>
+          <div class="kpi-value" style="color:var(--cyan)" id="kpi-modules">0</div>
+          <div class="kpi-sub">Grouped by priority &amp; area</div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Module Progress</span>
+        <label class="sort-wrap">
+          <span>Sort modules</span>
+          <select id="sort-overview-modules" class="sort-select" aria-label="Sort modules">
+            <option value="default">Default Order</option>
+            <option value="date-desc">Date Added (Newest)</option>
+            <option value="date-asc">Date Added (Oldest)</option>
+            <option value="pct-desc">Completion (High → Low)</option>
+            <option value="pct-asc">Completion (Low → High)</option>
+            <option value="alpha-asc">Title (A → Z)</option>
+            <option value="alpha-desc">Title (Z → A)</option>
+          </select>
+        </label>
+      </div>
+      <div id="modules-grid" class="modules-grid"></div>
+
+      <div class="section-title">
+        <span>Checklist by Module</span>
+        <label class="sort-wrap">
+          <span>Sort tasks</span>
+          <select id="sort-overview-tasks" class="sort-select" aria-label="Sort overview tasks">
+            <option value="default">Default Order</option>
+            <option value="date-desc">Date Added (Newest)</option>
+            <option value="date-asc">Date Added (Oldest)</option>
+            <option value="pending-first">Status (Pending First)</option>
+            <option value="done-first">Status (Done First)</option>
+            <option value="alpha-asc">Title (A → Z)</option>
+            <option value="alpha-desc">Title (Z → A)</option>
+          </select>
+        </label>
+      </div>
+      <div id="checklists-container"></div>
+    </section>
+
+    <!-- NULLBOARD VIEW (READ-ONLY) -->
+    <section id="view-nullboard" class="view">
+      <div class="nb-toolbar">
+        <div>
+          <strong style="font-size:0.98rem">Nullboard Kanban Monitor</strong>
+          <span class="nb-ro-badge">Read-Only · Agent-Managed</span>
+          <div class="nb-hint">Live mirror of <code>TASKS.md</code> and <code>board.nbx</code>. Progress is updated automatically by agents as tasks are verified.</div>
+        </div>
+        <div class="nb-toolbar-actions">
+          <label class="sort-wrap">
+            <span>Sort</span>
+            <select id="sort-nullboard" class="sort-select" aria-label="Sort Nullboard notes">
+              <option value="default">Default Order</option>
+              <option value="date-desc">Date Added (Newest)</option>
+              <option value="date-asc">Date Added (Oldest)</option>
+              <option value="alpha-asc">Title (A → Z)</option>
+              <option value="alpha-desc">Title (Z → A)</option>
+            </select>
+          </label>
+          <a class="btn" href="/board.nbx?download=1" download="pemkab-lamongan-vite.nbx">Export .nbx</a>
+          <a class="btn" href="https://nullboard.io" target="_blank" rel="noopener noreferrer">nullboard.io ↗</a>
+        </div>
+      </div>
+      <div id="nb-board" class="nb-board"></div>
+    </section>
+
+    <!-- STATUS COLUMNS VIEW -->
+    <section id="view-board" class="view">
+      <div class="controls">
+        <label class="sort-wrap">
+          <span>Sort</span>
+          <select id="sort-board" class="sort-select" aria-label="Sort status columns">
+            <option value="default">Default Order</option>
+            <option value="date-desc">Date Added (Newest)</option>
+            <option value="date-asc">Date Added (Oldest)</option>
+            <option value="module-asc">Module / Priority</option>
+            <option value="alpha-asc">Title (A → Z)</option>
+            <option value="alpha-desc">Title (Z → A)</option>
+          </select>
+        </label>
+        <div id="module-pills" class="pill-row"></div>
+      </div>
+      <div class="board-grid">
+        <div class="card">
+          <div class="col-header">
+            <strong>Pending / Planned</strong>
+            <span id="col-pending-count" class="badge badge-pending">0</span>
+          </div>
+          <ul id="col-pending" class="task-list"></ul>
+        </div>
+        <div class="card">
+          <div class="col-header">
+            <strong>Implemented / Done</strong>
+            <span id="col-done-count" class="badge badge-done">0</span>
+          </div>
+          <ul id="col-done" class="task-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPEC VIEW -->
+    <section id="view-spec" class="view">
+      <div class="controls" style="justify-content:flex-end">
+        <label class="sort-wrap">
+          <span>Sort sections</span>
+          <select id="sort-spec" class="sort-select" aria-label="Sort specification sections">
+            <option value="default">Default Order</option>
+            <option value="date-desc">Date Added (Newest)</option>
+            <option value="date-asc">Date Added (Oldest)</option>
+            <option value="alpha-asc">Title (A → Z)</option>
+            <option value="alpha-desc">Title (Z → A)</option>
+          </select>
+        </label>
+      </div>
+      <div class="card spec-body" id="spec-render">Loading SPEC.md…</div>
+    </section>
+
+    <!-- ARCHITECTURE VIEW -->
+    <section id="view-arch" class="view">
+      <div class="card">
+        <div class="section-title">
+          <span>System Architecture Flowchart (from SPEC.md)</span>
+          <label class="sort-wrap">
+            <span>Sort diagrams</span>
+            <select id="sort-arch" class="sort-select" aria-label="Sort architecture diagrams">
+              <option value="default">Default Order</option>
+              <option value="date-desc">Date Added (Newest)</option>
+              <option value="date-asc">Date Added (Oldest)</option>
+              <option value="alpha-asc">Title (A → Z)</option>
+              <option value="alpha-desc">Title (Z → A)</option>
+            </select>
+          </label>
+        </div>
+        <div id="arch-diagrams"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    let mermaidApi = null
+    async function ensureMermaid() {
+      if (mermaidApi) return mermaidApi
+      try {
+        const mod = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+        mermaidApi = mod.default
+        mermaidApi.initialize({
+          startOnLoad: false,
+          theme: 'dark',
+          securityLevel: 'loose',
+          themeVariables: {
+            primaryColor: '#1e3a8a',
+            primaryTextColor: '#eef4ff',
+            primaryBorderColor: '#48d6ff',
+            lineColor: '#60a5fa',
+            secondaryColor: '#0f172a',
+            tertiaryColor: '#142254',
+            fontFamily: 'Inter, system-ui, sans-serif',
+          },
+        })
+        return mermaidApi
+      } catch {
+        return null
+      }
+    }
+
+    const state = {
+      specRaw: '',
+      tasksRaw: '',
+      sections: [],
+      allTasks: [],
+      search: '',
+      moduleFilter: 'ALL',
+      activeView: 'overview',
+      matchCounts: { overview: 0, nullboard: 0, board: 0, spec: 0, arch: 0 },
+      sort: {
+        overviewModules: 'default',
+        overviewTasks: 'default',
+        nullboard: 'default',
+        board: 'default',
+        spec: 'default',
+        arch: 'default',
+      },
+    }
+
+    function taskMatchesQuery(t, q) {
+      if (!q) return true
+      return (
+        t.text.toLowerCase().includes(q) ||
+        t.section.toLowerCase().includes(q) ||
+        (t.added && t.added.toLowerCase().includes(q)) ||
+        (t.done ? 'done completed implemented' : 'pending planned open').includes(q)
+      )
+    }
+
+    function updateSearchIndicator() {
+      const q = state.search.trim()
+      const countEl = document.getElementById('global-search-count')
+      const clearEl = document.getElementById('global-search-clear')
+      if (!countEl || !clearEl) return
+      if (!q) {
+        countEl.classList.remove('show')
+        clearEl.classList.remove('show')
+        return
+      }
+      const n = state.matchCounts[state.activeView] ?? 0
+      countEl.textContent = `${n} match${n === 1 ? '' : 'es'}`
+      countEl.classList.add('show')
+      clearEl.classList.add('show')
+    }
+
+    function extractDateTag(str) {
+      const m = String(str).match(/\s*\[added:\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)\]\s*$/i)
+      if (!m) return { clean: String(str).trim(), added: null }
+      return { clean: String(str).slice(0, m.index).trim(), added: m[1].trim() }
+    }
+
+    function dateToMs(added) {
+      if (!added) return 0
+      const parsed = Date.parse(added.replace(' ', 'T'))
+      return Number.isFinite(parsed) ? parsed : 0
+    }
+
+    function dateBadgeHtml(added) {
+      if (!added) return ''
+      return `<span class="date-pill" title="Date added">📅 ${escapeHtml(added)}</span>`
+    }
+
+    function sortTasksList(list, mode) {
+      const arr = [...list]
+      if (mode === 'default') return arr.sort((a, b) => a.order - b.order)
+      if (mode === 'date-desc') return arr.sort((a, b) => dateToMs(b.added) - dateToMs(a.added) || a.order - b.order)
+      if (mode === 'date-asc') return arr.sort((a, b) => (dateToMs(a.added) || Infinity) - (dateToMs(b.added) || Infinity) || a.order - b.order)
+      if (mode === 'pending-first') return arr.sort((a, b) => Number(a.done) - Number(b.done) || a.order - b.order)
+      if (mode === 'done-first') return arr.sort((a, b) => Number(b.done) - Number(a.done) || a.order - b.order)
+      if (mode === 'module-asc') return arr.sort((a, b) => a.section.localeCompare(b.section) || a.order - b.order)
+      if (mode === 'alpha-asc') return arr.sort((a, b) => a.text.localeCompare(b.text))
+      if (mode === 'alpha-desc') return arr.sort((a, b) => b.text.localeCompare(a.text))
+      return arr
+    }
+
+    function sortSectionsList(sections, mode) {
+      const arr = [...sections]
+      if (mode === 'default') return arr.sort((a, b) => a.order - b.order)
+      if (mode === 'date-desc') return arr.sort((a, b) => dateToMs(b.latestAdded) - dateToMs(a.latestAdded) || a.order - b.order)
+      if (mode === 'date-asc') return arr.sort((a, b) => (dateToMs(a.earliestAdded) || Infinity) - (dateToMs(b.earliestAdded) || Infinity) || a.order - b.order)
+      if (mode === 'pct-desc') return arr.sort((a, b) => b.pct - a.pct || a.order - b.order)
+      if (mode === 'pct-asc') return arr.sort((a, b) => a.pct - b.pct || a.order - b.order)
+      if (mode === 'alpha-asc') return arr.sort((a, b) => a.title.localeCompare(b.title))
+      if (mode === 'alpha-desc') return arr.sort((a, b) => b.title.localeCompare(a.title))
+      return arr
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    function inlineMd(text) {
+      return escapeHtml(text)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    }
+
+    function parseTasks(md) {
+      const lines = md.split(/\r?\n/)
+      const sections = []
+      let current = null
+      let taskOrder = 0
+
+      for (const line of lines) {
+        const h2 = line.match(/^##\s+(.+)$/)
+        if (h2) {
+          current = { title: h2[1].trim(), order: sections.length, tasks: [] }
+          sections.push(current)
+          continue
+        }
+        const cb = line.match(/^\s*-\s+\[([ xX])\]\s+(.+)$/)
+        if (cb) {
+          if (!current) {
+            current = { title: 'General', order: sections.length, tasks: [] }
+            sections.push(current)
+          }
+          const { clean, added } = extractDateTag(cb[2].trim())
+          current.tasks.push({
+            order: taskOrder++,
+            done: cb[1].toLowerCase() === 'x',
+            text: clean,
+            added,
+            section: current.title,
+          })
+        }
+      }
+      return sections
+        .filter((s) => s.tasks.length > 0)
+        .map((s) => {
+          const doneCount = s.tasks.filter((t) => t.done).length
+          const dates = s.tasks.map((t) => t.added).filter(Boolean).sort()
+          return {
+            ...s,
+            pct: Math.round((doneCount / s.tasks.length) * 100),
+            earliestAdded: dates[0] || null,
+            latestAdded: dates[dates.length - 1] || null,
+          }
+        })
+    }
+
+    function parseSpecMarkdown(md) {
+      const lines = md.split(/\r?\n/)
+      const out = []
+      const mermaidBlocks = []
+      let i = 0
+
+      while (i < lines.length) {
+        const line = lines[i]
+
+        // Fenced code blocks
+        const fence = line.match(/^```(\w*)\s*$/)
+        if (fence) {
+          const lang = (fence[1] || '').toLowerCase()
+          const buf = []
+          i++
+          while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+            buf.push(lines[i])
+            i++
+          }
+          i++
+          const code = buf.join('\n')
+          if (lang === 'mermaid') {
+            const idx = mermaidBlocks.length
+            mermaidBlocks.push(code)
+            out.push(`<div class="mermaid-box" data-mermaid-idx="${idx}"><pre>${escapeHtml(code)}</pre></div>`)
+          } else {
+            out.push(`<pre><code>${escapeHtml(code)}</code></pre>`)
+          }
+          continue
+        }
+
+        // Horizontal rule
+        if (/^---+\s*$/.test(line)) {
+          out.push('<hr />')
+          i++
+          continue
+        }
+
+        // Headings
+        const h = line.match(/^(#{1,3})\s+(.+)$/)
+        if (h) {
+          const level = h[1].length
+          out.push(`<h${level}>${inlineMd(h[2].trim())}</h${level}>`)
+          i++
+          continue
+        }
+
+        // Blockquote
+        if (/^>\s?/.test(line)) {
+          const buf = []
+          while (i < lines.length && /^>\s?/.test(lines[i])) {
+            buf.push(lines[i].replace(/^>\s?/, ''))
+            i++
+          }
+          out.push(`<blockquote>${buf.map(inlineMd).join('<br />')}</blockquote>`)
+          continue
+        }
+
+        // Markdown table
+        if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+          const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
+          const headers = splitRow(line)
+          i += 2
+          const rows = []
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
+            rows.push(splitRow(lines[i]))
+            i++
+          }
+          out.push(
+            `<table><thead><tr>${headers.map((c) => `<th>${inlineMd(c)}</th>`).join('')}</tr></thead>` +
+            `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inlineMd(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+          )
+          continue
+        }
+
+        // Unordered list
+        if (/^\s*[-*]\s+/.test(line)) {
+          const items = []
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            items.push(lines[i].replace(/^\s*[-*]\s+/, ''))
+            i++
+          }
+          out.push(`<ul>${items.map((it) => `<li>${inlineMd(it)}</li>`).join('')}</ul>`)
+          continue
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = []
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(lines[i].replace(/^\s*\d+\.\s+/, ''))
+            i++
+          }
+          out.push(`<ol>${items.map((it) => `<li>${inlineMd(it)}</li>`).join('')}</ol>`)
+          continue
+        }
+
+        // Blank line
+        if (line.trim() === '') {
+          i++
+          continue
+        }
+
+        // Paragraph
+        const pBuf = []
+        while (
+          i < lines.length &&
+          lines[i].trim() !== '' &&
+          !/^(#{1,3}\s|```|---+|>\s?|\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i])
+        ) {
+          pBuf.push(lines[i])
+          i++
+        }
+        out.push(`<p>${inlineMd(pBuf.join(' '))}</p>`)
+      }
+
+      return { html: out.join('\n'), mermaidBlocks }
+    }
+
+    const mermaidControllers = []
+
+    function attachZoomPan(container, svgMarkup) {
+      container.innerHTML = `
+        <div class="mermaid-controls" role="toolbar" aria-label="Diagram zoom controls">
+          <button type="button" class="mermaid-ctrl-btn" data-act="out" title="Zoom out">−</button>
+          <span class="mermaid-zoom-label">100%</span>
+          <button type="button" class="mermaid-ctrl-btn" data-act="in" title="Zoom in">+</button>
+          <button type="button" class="mermaid-ctrl-btn" data-act="fit" title="Fit diagram to view">Fit</button>
+          <button type="button" class="mermaid-ctrl-btn" data-act="reset" title="Reset to 100%">1:1</button>
+        </div>
+        <div class="mermaid-stage">
+          <div class="mermaid-canvas">${svgMarkup}</div>
+        </div>
+        <div class="mermaid-hint">Scroll to zoom · Drag to pan · Double-click to fit</div>
+      `
+
+      const stage = container.querySelector('.mermaid-stage')
+      const canvas = container.querySelector('.mermaid-canvas')
+      const label = container.querySelector('.mermaid-zoom-label')
+      const svg = canvas.querySelector('svg')
+
+      const MIN_Z = 0.25
+      const MAX_Z = 4
+      let scale = 1
+      let tx = 0
+      let ty = 0
+
+      function getSvgSize() {
+        if (!svg) return { w: 800, h: 500 }
+        const vb = svg.viewBox?.baseVal
+        if (vb && vb.width > 0 && vb.height > 0) return { w: vb.width, h: vb.height }
+        const rect = svg.getBoundingClientRect()
+        return { w: rect.width / scale || 800, h: rect.height / scale || 500 }
+      }
+
+      if (svg) {
+        const { w, h } = getSvgSize()
+        svg.style.width = `${w}px`
+        svg.style.height = `${h}px`
+      }
+
+      function apply() {
+        canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`
+        label.textContent = `${Math.round(scale * 100)}%`
+      }
+
+      function fitToView() {
+        const vw = stage.clientWidth
+        const vh = stage.clientHeight
+        if (!vw || !vh) return
+        const { w, h } = getSvgSize()
+        const pad = 36
+        const fitScale = Math.min((vw - pad * 2) / w, (vh - pad * 2) / h, 1.35)
+        scale = Math.max(MIN_Z, Math.min(MAX_Z, fitScale))
+        tx = (vw - w * scale) / 2
+        ty = (vh - h * scale) / 2
+        apply()
+      }
+
+      function resetOneToOne() {
+        const vw = stage.clientWidth
+        const vh = stage.clientHeight
+        const { w, h } = getSvgSize()
+        scale = 1
+        tx = (vw - w) / 2
+        ty = Math.max(24, (vh - h) / 2)
+        apply()
+      }
+
+      function zoomAt(nextScale, clientX, clientY) {
+        const clamped = Math.max(MIN_Z, Math.min(MAX_Z, nextScale))
+        const rect = stage.getBoundingClientRect()
+        const cx = clientX - rect.left
+        const cy = clientY - rect.top
+        const ratio = clamped / scale
+        tx = cx - (cx - tx) * ratio
+        ty = cy - (cy - ty) * ratio
+        scale = clamped
+        apply()
+      }
+
+      container.querySelectorAll('.mermaid-ctrl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.getAttribute('data-act')
+          const rect = stage.getBoundingClientRect()
+          const midX = rect.left + rect.width / 2
+          const midY = rect.top + rect.height / 2
+          if (act === 'in') zoomAt(scale * 1.25, midX, midY)
+          else if (act === 'out') zoomAt(scale / 1.25, midX, midY)
+          else if (act === 'fit') fitToView()
+          else if (act === 'reset') resetOneToOne()
+        })
+      })
+
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault()
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14
+        zoomAt(scale * factor, e.clientX, e.clientY)
+      }, { passive: false })
+
+      stage.addEventListener('dblclick', () => fitToView())
+
+      let dragging = null
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return
+        dragging = { x: e.clientX, y: e.clientY, tx, ty }
+        stage.classList.add('panning')
+        stage.setPointerCapture(e.pointerId)
+      })
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return
+        tx = dragging.tx + (e.clientX - dragging.x)
+        ty = dragging.ty + (e.clientY - dragging.y)
+        apply()
+      })
+      const endDrag = () => {
+        dragging = null
+        stage.classList.remove('panning')
+      }
+      stage.addEventListener('pointerup', endDrag)
+      stage.addEventListener('pointercancel', endDrag)
+
+      fitToView()
+      mermaidControllers.push({ container, fitToView })
+    }
+
+    async function renderMermaidInto(container, code, idSuffix) {
+      const m = await ensureMermaid()
+      if (!m) {
+        container.innerHTML = `<pre>${escapeHtml(code)}</pre>`
+        return
+      }
+      try {
+        const { svg } = await m.render(`mmd-${idSuffix}-${Date.now()}`, code)
+        attachZoomPan(container, svg)
+      } catch (err) {
+        container.innerHTML = `<pre>${escapeHtml(code)}\n\n/* Render error: ${escapeHtml(err.message)} */</pre>`
+      }
+    }
+
+    function renderOverview() {
+      const total = state.allTasks.length
+      const done = state.allTasks.filter((t) => t.done).length
+      const pending = total - done
+      const pct = total ? Math.round((done / total) * 100) : 0
+
+      document.getElementById('kpi-pct').textContent = `${pct}%`
+      document.getElementById('kpi-ratio').textContent = `${done} of ${total} tasks completed`
+      document.getElementById('kpi-bar').style.width = `${pct}%`
+      document.getElementById('kpi-done').textContent = String(done)
+      document.getElementById('kpi-pending').textContent = String(pending)
+      document.getElementById('kpi-modules').textContent = String(state.sections.length)
+
+      const q = state.search.toLowerCase().trim()
+      const sortedSections = sortSectionsList(state.sections, state.sort.overviewModules)
+      const filteredSections = q
+        ? sortedSections
+            .map((sec) => ({ ...sec, matchedTasks: sec.tasks.filter((t) => taskMatchesQuery(t, q)) }))
+            .filter((sec) => sec.matchedTasks.length > 0 || sec.title.toLowerCase().includes(q))
+        : sortedSections.map((sec) => ({ ...sec, matchedTasks: sec.tasks }))
+
+      state.matchCounts.overview = filteredSections.reduce((sum, s) => sum + s.matchedTasks.length, 0)
+
+      const modGrid = document.getElementById('modules-grid')
+      modGrid.innerHTML = filteredSections.length ? filteredSections.map((sec) => {
+        const sTotal = sec.tasks.length
+        const sDone = sec.tasks.filter((t) => t.done).length
+        const sPct = sec.pct
+        return `
+          <div class="card">
+            <div class="mod-head">
+              <span>${escapeHtml(sec.title)}</span>
+              <span class="mod-pct">${sDone}/${sTotal} (${sPct}%)</span>
+            </div>
+            <div class="kpi-sub" style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+              <span>Latest added</span>
+              ${dateBadgeHtml(sec.latestAdded) || '<span>—</span>'}
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${sPct}%"></div></div>
+          </div>
+        `
+      }).join('') : '<div class="card empty-msg">No matching modules for your search.</div>'
+
+      const checkContainer = document.getElementById('checklists-container')
+      checkContainer.innerHTML = filteredSections.length ? filteredSections.map((sec) => {
+        const tasks = sortTasksList(sec.matchedTasks, state.sort.overviewTasks)
+        const sDone = tasks.filter((t) => t.done).length
+        return `
+          <div class="card checklist-group">
+            <div class="col-header">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>${escapeHtml(sec.title)}</strong>
+                ${dateBadgeHtml(sec.latestAdded)}
+              </div>
+              <span class="badge ${sDone === tasks.length && tasks.length > 0 ? 'badge-done' : 'badge-pending'}">${sDone} / ${tasks.length}</span>
+            </div>
+            <ul class="task-list">
+              ${tasks.length ? tasks.map((t) => `
+                <li class="task-item ${t.done ? 'done' : ''}">
+                  <span class="check-icon ${t.done ? 'done' : 'pending'}">${t.done ? '✓' : '•'}</span>
+                  <div class="task-text" style="flex:1">
+                    <div>${inlineMd(t.text)}</div>
+                    ${t.added ? `<div style="margin-top:5px">${dateBadgeHtml(t.added)}</div>` : ''}
+                  </div>
+                </li>
+              `).join('') : '<li class="empty-msg">No matching tasks in this module.</li>'}
+            </ul>
+          </div>
+        `
+      }).join('') : '<div class="card empty-msg">No matching checklist tasks for your search.</div>'
+      updateSearchIndicator()
+    }
+
+    function renderBoard() {
+      const pillsEl = document.getElementById('module-pills')
+      const moduleNames = ['ALL', ...state.sections.map((s) => s.title)]
+      pillsEl.innerHTML = moduleNames.map((m) => `
+        <button type="button" class="pill ${state.moduleFilter === m ? 'active' : ''}" data-mod="${escapeHtml(m)}">
+          ${m === 'ALL' ? 'All Modules' : escapeHtml(m)}
+        </button>
+      `).join('')
+
+      pillsEl.querySelectorAll('.pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.moduleFilter = btn.getAttribute('data-mod')
+          renderBoard()
+        })
+      })
+
+      const q = state.search.toLowerCase().trim()
+      const visible = state.allTasks.filter((t) => {
+        const modOk = state.moduleFilter === 'ALL' || t.section === state.moduleFilter
+        return modOk && taskMatchesQuery(t, q)
+      })
+      state.matchCounts.board = visible.length
+
+      const pending = sortTasksList(visible.filter((t) => !t.done), state.sort.board)
+      const done = sortTasksList(visible.filter((t) => t.done), state.sort.board)
+
+      document.getElementById('col-pending-count').textContent = String(pending.length)
+      document.getElementById('col-done-count').textContent = String(done.length)
+
+      const renderItem = (t) => `
+        <li class="task-item ${t.done ? 'done' : ''}">
+          <span class="check-icon ${t.done ? 'done' : 'pending'}">${t.done ? '✓' : '•'}</span>
+          <div class="task-text">
+            <div class="task-meta-row">
+              <span class="task-meta" style="margin:0">${escapeHtml(t.section)}</span>
+              ${dateBadgeHtml(t.added)}
+            </div>
+            <div>${inlineMd(t.text)}</div>
+          </div>
+        </li>
+      `
+      document.getElementById('col-pending').innerHTML = pending.length
+        ? pending.map(renderItem).join('')
+        : '<li class="empty-msg">No matching pending tasks.</li>'
+      document.getElementById('col-done').innerHTML = done.length
+        ? done.map(renderItem).join('')
+        : '<li class="empty-msg">No matching completed tasks.</li>'
+      updateSearchIndicator()
+    }
+
+    function renderNullboard() {
+      const boardEl = document.getElementById('nb-board')
+      if (!boardEl) return
+      const q = state.search.toLowerCase().trim()
+
+      const columns = state.sections.map((sec) => ({
+        title: sec.title,
+        isDone: false,
+        tasks: sortTasksList(sec.tasks.filter((t) => !t.done && taskMatchesQuery(t, q)), state.sort.nullboard),
+      }))
+      columns.push({
+        title: 'Done',
+        isDone: true,
+        tasks: sortTasksList(state.allTasks.filter((t) => t.done && taskMatchesQuery(t, q)), state.sort.nullboard),
+      })
+
+      state.matchCounts.nullboard = columns.reduce((sum, c) => sum + c.tasks.length, 0)
+
+      boardEl.innerHTML = columns.map((col) => `
+        <div class="nb-list ${col.isDone ? 'nb-done' : ''}">
+          <div class="nb-list-head">
+            <span class="nb-list-title">${escapeHtml(col.title)}</span>
+            <span class="badge ${col.isDone ? 'badge-done' : 'badge-pending'}">${col.tasks.length}</span>
+          </div>
+          <div class="nb-notes">
+            ${col.tasks.map((t) => `
+              <div class="nb-note">
+                ${col.isDone ? `<span class="task-meta">${escapeHtml(t.section)}</span>` : ''}
+                <div class="nb-note-body task-text">${inlineMd(t.text)}</div>
+                <div class="nb-note-actions" style="justify-content:space-between">
+                  ${dateBadgeHtml(t.added) || '<span></span>'}
+                  <button type="button" class="nb-mini-btn nb-collapse-btn" title="Collapse/expand note">Min</button>
+                </div>
+              </div>
+            `).join('') || '<div class="nb-hint" style="padding:10px 4px">No matching tasks</div>'}
+          </div>
+        </div>
+      `).join('')
+
+      boardEl.querySelectorAll('.nb-note').forEach((noteEl) => {
+        noteEl.querySelector('.nb-collapse-btn')?.addEventListener('click', () => {
+          noteEl.classList.toggle('collapsed')
+        })
+      })
+      updateSearchIndicator()
+    }
+
+    function splitSpecSections(md) {
+      const lines = md.split(/\r?\n/)
+      const introLines = []
+      const sections = []
+      let current = null
+
+      for (const line of lines) {
+        const h2 = line.match(/^##\s+(.+)$/)
+        if (h2) {
+          const { clean, added } = extractDateTag(h2[1].trim())
+          current = { order: sections.length, title: clean, added, lines: [] }
+          sections.push(current)
+          continue
+        }
+        if (current) current.lines.push(line)
+        else introLines.push(line)
+      }
+      return { introMd: introLines.join('\n'), sections }
+    }
+
+    function sortByDateOrTitle(items, mode) {
+      const arr = [...items]
+      if (mode === 'default') return arr.sort((a, b) => a.order - b.order)
+      if (mode === 'date-desc') return arr.sort((a, b) => dateToMs(b.added) - dateToMs(a.added) || a.order - b.order)
+      if (mode === 'date-asc') return arr.sort((a, b) => (dateToMs(a.added) || Infinity) - (dateToMs(b.added) || Infinity) || a.order - b.order)
+      if (mode === 'alpha-asc') return arr.sort((a, b) => a.title.localeCompare(b.title))
+      if (mode === 'alpha-desc') return arr.sort((a, b) => b.title.localeCompare(a.title))
+      return arr
+    }
+
+    async function renderSpecAndArch() {
+      mermaidControllers.length = 0
+      const { introMd, sections } = splitSpecSections(state.specRaw)
+      const q = state.search.toLowerCase().trim()
+
+      const filteredSpec = sections.filter((s) =>
+        !q || s.title.toLowerCase().includes(q) || s.lines.join('\n').toLowerCase().includes(q) || (s.added && s.added.includes(q))
+      )
+      state.matchCounts.spec = filteredSpec.length
+      const sortedSpec = sortByDateOrTitle(filteredSpec, state.sort.spec)
+
+      const introParsed = parseSpecMarkdown(introMd)
+      const allMermaidJobs = []
+      const archItems = []
+      const specParts = [introParsed.html]
+
+      for (const sec of sections) {
+        const parsedAll = parseSpecMarkdown(sec.lines.join('\n'))
+        parsedAll.mermaidBlocks.forEach((code) => {
+          const matchesArch =
+            !q ||
+            sec.title.toLowerCase().includes(q) ||
+            code.toLowerCase().includes(q) ||
+            (sec.added && sec.added.includes(q))
+          if (matchesArch) {
+            archItems.push({ order: archItems.length, title: sec.title, added: sec.added, code })
+          }
+        })
+      }
+      state.matchCounts.arch = archItems.length
+
+      for (const sec of sortedSpec) {
+        const parsed = parseSpecMarkdown(sec.lines.join('\n'))
+        const localOffset = allMermaidJobs.length
+        parsed.mermaidBlocks.forEach((code) => {
+          allMermaidJobs.push({ code, sectionTitle: sec.title, added: sec.added })
+        })
+        const adjustedHtml = parsed.html.replace(
+          /data-mermaid-idx="(\d+)"/g,
+          (_, n) => `data-mermaid-idx="${localOffset + Number(n)}"`
+        )
+        specParts.push(`
+          <article class="spec-section-card">
+            <div class="spec-section-head">
+              <h2>${inlineMd(sec.title)}</h2>
+              ${dateBadgeHtml(sec.added)}
+            </div>
+            ${adjustedHtml}
+          </article>
+        `)
+      }
+
+      const specEl = document.getElementById('spec-render')
+      specEl.innerHTML = sortedSpec.length
+        ? specParts.join('\n')
+        : `${introParsed.html}<div class="empty-msg">No matching sections in SPEC.md.</div>`
+
+      const boxes = specEl.querySelectorAll('.mermaid-box[data-mermaid-idx]')
+      for (const box of boxes) {
+        const idx = Number(box.getAttribute('data-mermaid-idx'))
+        if (allMermaidJobs[idx]) {
+          await renderMermaidInto(box, allMermaidJobs[idx].code, `spec-${idx}`)
+        }
+      }
+
+      const archEl = document.getElementById('arch-diagrams')
+      const sortedArch = sortByDateOrTitle(archItems, state.sort.arch)
+      if (!sortedArch.length) {
+        archEl.innerHTML = q
+          ? '<div class="empty-msg">No matching Mermaid diagrams for your search.</div>'
+          : '<div class="empty-msg">No Mermaid diagrams found in SPEC.md.</div>'
+      } else {
+        archEl.innerHTML = sortedArch.map((item, idx) => `
+          <div class="arch-item-head">
+            <span>${inlineMd(item.title)}</span>
+            ${dateBadgeHtml(item.added)}
+          </div>
+          <div class="mermaid-box" id="arch-box-${idx}">Rendering diagram…</div>
+        `).join('')
+        for (let idx = 0; idx < sortedArch.length; idx++) {
+          await renderMermaidInto(document.getElementById(`arch-box-${idx}`), sortedArch[idx].code, `arch-${idx}`)
+        }
+      }
+      updateSearchIndicator()
+    }
+
+    async function loadAll(force = false) {
+      try {
+        const [specRes, tasksRes] = await Promise.all([
+          fetch('/SPEC.md', { cache: 'no-store' }),
+          fetch('/TASKS.md', { cache: 'no-store' }),
+        ])
+        const [specText, tasksText] = await Promise.all([specRes.text(), tasksRes.text()])
+        const changed = force || specText !== state.specRaw || tasksText !== state.tasksRaw
+        if (!changed) return
+
+        state.specRaw = specText
+        state.tasksRaw = tasksText
+        state.sections = parseTasks(tasksText)
+        state.allTasks = state.sections.flatMap((s) => s.tasks)
+
+        renderOverview()
+        renderNullboard()
+        renderBoard()
+        await renderSpecAndArch()
+
+        document.getElementById('last-sync').textContent = `Updated ${new Date().toLocaleTimeString()}`
+      } catch (err) {
+        document.getElementById('spec-render').textContent = `Failed to load SPEC.md / TASKS.md: ${err.message}`
+      }
+    }
+
+    // Tab switching
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-view')
+        state.activeView = target
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('active', active)
+          b.setAttribute('aria-selected', String(active))
+        })
+        document.querySelectorAll('.view').forEach((v) => {
+          v.classList.toggle('active', v.id === `view-${target}`)
+        })
+        if (target === 'arch' || target === 'spec') {
+          requestAnimationFrame(() => {
+            mermaidControllers.forEach((c) => {
+              if (c.container.offsetParent !== null) c.fitToView()
+            })
+          })
+        }
+        updateSearchIndicator()
+      })
+    })
+
+    const globalSearchInput = document.getElementById('global-search')
+    const globalSearchClear = document.getElementById('global-search-clear')
+    let specSearchTimer = null
+
+    function applyGlobalSearch(value) {
+      state.search = value
+      renderOverview()
+      renderNullboard()
+      renderBoard()
+      clearTimeout(specSearchTimer)
+      specSearchTimer = setTimeout(() => renderSpecAndArch(), 120)
+    }
+
+    globalSearchInput.addEventListener('input', (e) => applyGlobalSearch(e.target.value))
+    globalSearchClear.addEventListener('click', () => {
+      globalSearchInput.value = ''
+      applyGlobalSearch('')
+      globalSearchInput.focus()
+    })
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'SELECT') {
+        e.preventDefault()
+        globalSearchInput.focus()
+      } else if (e.key === 'Escape' && document.activeElement === globalSearchInput && globalSearchInput.value) {
+        globalSearchInput.value = ''
+        applyGlobalSearch('')
+      }
+    })
+
+    document.getElementById('sort-overview-modules').addEventListener('change', (e) => {
+      state.sort.overviewModules = e.target.value
+      renderOverview()
+    })
+
+    document.getElementById('sort-overview-tasks').addEventListener('change', (e) => {
+      state.sort.overviewTasks = e.target.value
+      renderOverview()
+    })
+
+    document.getElementById('sort-nullboard').addEventListener('change', (e) => {
+      state.sort.nullboard = e.target.value
+      renderNullboard()
+    })
+
+    document.getElementById('sort-board').addEventListener('change', (e) => {
+      state.sort.board = e.target.value
+      renderBoard()
+    })
+
+    document.getElementById('sort-spec').addEventListener('change', (e) => {
+      state.sort.spec = e.target.value
+      renderSpecAndArch()
+    })
+
+    document.getElementById('sort-arch').addEventListener('change', (e) => {
+      state.sort.arch = e.target.value
+      renderSpecAndArch()
+    })
+
+    document.getElementById('refresh-btn').addEventListener('click', () => loadAll(true))
+
+    // Live file watching via SSE with polling fallback
+    function connectLiveWatch() {
+      const pill = document.getElementById('live-pill')
+      const label = document.getElementById('live-label')
+      let pollTimer = null
+
+      const startPolling = () => {
+        pill.classList.add('polling')
+        label.textContent = 'Auto-Poll (3s)'
+        if (!pollTimer) pollTimer = setInterval(() => loadAll(false), 3000)
+      }
+
+      if (typeof EventSource === 'undefined') {
+        startPolling()
+        return
+      }
+
+      const es = new EventSource('/events')
+      es.addEventListener('connected', () => {
+        pill.classList.remove('polling')
+        label.textContent = 'Live Watch'
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
+      })
+      es.addEventListener('change', (ev) => {
+        try {
+          const info = JSON.parse(ev.data)
+          if (info.file === 'dashboard.html') {
+            window.location.reload()
+            return
+          }
+        } catch {}
+        loadAll(true)
+      })
+      es.onerror = () => startPolling()
+    }
+
+    await loadAll(true)
+    connectLiveWatch()
+  </script>
+</body>
+</html>

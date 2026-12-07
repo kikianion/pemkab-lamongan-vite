@@ -150,11 +150,20 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
       if (Array.isArray(data) && data.length > 0) {
         const formatted = data.map((s) => ({
           id: s.id,
+          rawId: s.id,
+          entityType: 'service',
           stage_id: s.stage_id,
+          stageLabel: s.stage?.label
+            ? (Array.isArray(s.stage.label) ? s.stage.label.join(' ') : s.stage.label)
+            : null,
           tone: s.tone || 'teal',
           icon: s.icon,
           name: s.title,
+          description: s.description ?? s.deskripsi ?? '',
           label: Array.isArray(s.map_label) && s.map_label.length > 0 ? s.map_label : [s.title],
+          latitude: s.latitude ?? s.lat ?? null,
+          longitude: s.longitude ?? s.lon ?? null,
+          googleMapsUrl: s.google_maps_url || null,
           ...servicePos(s),
           url: s.url,
         }))
@@ -180,6 +189,8 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
           const name = w.nama || w.name || 'Pariwisata'
           return {
             id: `wisata-${w.id ?? name}`,
+            rawId: w.id ?? null,
+            entityType: 'pariwisata',
             kind: 'wisata',
             tone: 'amber',
             icon: w.icon_url ? 'doc' : (w.icon_raw ? 'doc' : (w.icon || 'doc')),
@@ -187,8 +198,18 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
             iconRaw: w.icon_url ? null : (w.icon_raw || null),
             animated: !!(w.icon_url && w.icon_is_animated),
             name,
+            description: w.description ?? w.deskripsi ?? '',
             kategori: w.kategori,
-            kecamatan: w.kecamatan,
+            kategoriLabel: w.kategori_label || null,
+            alamat: w.alamat || null,
+            kecamatan: w.kecamatan || null,
+            jamBuka: w.jam_buka || null,
+            hargaTiket: w.harga_tiket ?? null,
+            gambarUrl: w.gambar_url || null,
+            url: w.url || null,
+            latitude: w.latitude ?? w.lat ?? null,
+            longitude: w.longitude ?? w.lon ?? null,
+            googleMapsUrl: w.google_maps_url || null,
             label: [name],
             left: pos.x,
             top: pos.y,
@@ -215,8 +236,11 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
           const pos = latLonToPct(r.latitude, r.longitude)
           if (!pos) return null // skip rows without valid lat/lon
           const name = r.nama || r.name || r.title || category
+          const entityType = category === 'Industri' ? 'industri' : 'dinas'
           return {
             id: `${category}-${r.id ?? name}`,
+            rawId: r.id ?? null,
+            entityType,
             kind: 'wisata', // same rule as pariwisata: filter by query only, no lifecycle stage
             tone,
             icon: r.icon_url ? 'doc' : (r.icon_raw ? 'doc' : (r.icon || 'work')),
@@ -224,9 +248,22 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
             iconRaw: r.icon_url ? null : (r.icon_raw || null),
             animated: !!(r.icon_url && r.icon_is_animated),
             name,
+            description: r.description ?? r.deskripsi ?? '',
             kategori: r.kategori,
-            kecamatan: r.kecamatan,
-            url: r.url,
+            kategoriLabel: r.kategori_label || null,
+            alamat: r.alamat || null,
+            kecamatan: r.kecamatan || null,
+            jenisUsaha: r.jenis_usaha || null,
+            pemilik: r.pemilik || null,
+            pimpinan: r.pimpinan || null,
+            telepon: r.telepon || null,
+            email: r.email || null,
+            jamLayanan: r.jam_layanan || null,
+            gambarUrl: r.gambar_url || null,
+            url: r.url || null,
+            latitude: r.latitude ?? r.lat ?? null,
+            longitude: r.longitude ?? r.lon ?? null,
+            googleMapsUrl: r.google_maps_url || null,
             label: [name],
             left: pos.x,
             top: pos.y,
@@ -279,11 +316,11 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
     setScale(ns)
   }
 
-  const canDrag = isDesktop && scale > 1
+  const canDrag = scale > 1
   const onPointerDown = (e) => {
     if (!canDrag) return
-    // Never hijack clicks on buttons (pins, joystick, zoom)
-    if (e.target.closest('.pin, .map-zoom, .map-joystick, .map-car-toggle, .map-label-toggle')) return
+    // Never hijack clicks on buttons (pins, joystick, zoom, cluster popup)
+    if (e.target.closest('.pin, .map-zoom, .map-joystick, .map-car-toggle, .map-label-toggle, .cluster-pop')) return
     drag.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -296,7 +333,7 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
   }
 
   const onPointerMove = (e) => {
-    if (!drag.current) return
+    if (!drag.current || e.pointerId !== drag.current.pointerId) return
     const dx = e.clientX - drag.current.startX
     const dy = e.clientY - drag.current.startY
     if (!drag.current.moved && Math.hypot(dx, dy) > 5) {
@@ -305,13 +342,17 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
     }
     if (drag.current.moved) {
       setOffset({
-        x: Math.round(drag.current.initOffsetX + dx),
-        y: Math.round(drag.current.initOffsetY + dy),
+        x: Math.round(drag.current.initOffsetX + dx / scale),
+        y: Math.round(drag.current.initOffsetY + dy / scale),
       })
     }
   }
 
-  const onPointerUp = () => { drag.current = null }
+  const onPointerUp = (e) => {
+    if (!drag.current) return
+    if (e?.pointerId !== undefined && e.pointerId !== drag.current.pointerId) return
+    drag.current = null
+  }
 
   // Target stage ID is 1-indexed (currentStage 0 -> stage_id 1)
   const activeStageId = typeof currentStage === 'number' ? currentStage + 1 : null
@@ -350,10 +391,11 @@ export default function MapSection({ query, hit, onPin, currentStage, category =
     <section
       className={`map${canDrag ? ' draggable' : ''}${carPlaying ? '' : ' anim-paused'}${showLabels ? '' : ' no-labels'}`}
       aria-label="Peta layanan"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerLeave={onPointerUp}
+      onPointerDown={canDrag ? onPointerDown : undefined}
+      onPointerMove={canDrag ? onPointerMove : undefined}
+      onPointerUp={canDrag ? onPointerUp : undefined}
+      onPointerCancel={canDrag ? onPointerUp : undefined}
+      onPointerLeave={canDrag ? onPointerUp : undefined}
     >
       <div className="map-intro" style={{ animationDelay: `${INTRO_DELAY_MS}ms`, animationDuration: `${INTRO_DURATION_MS}ms`, '--map-intro-angle': `${INTRO_ANGLE_DEG}deg` }}>
       <div

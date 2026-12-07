@@ -7,7 +7,7 @@ import PortalLink from './PortalLink'
 
 const DEFAULT_TITLE = 'PEMKAB LAMONGAN'
 
-export default function Header({ children, navSlot }) {
+export default function Header({ children, navSlot, onLeaderClick }) {
   const [collapsed, setCollapsed] = useState(false)
   const topRef = useRef(null)
   const initialMapTop = useRef(0)
@@ -74,7 +74,16 @@ export default function Header({ children, navSlot }) {
       </div>
 
       <div className="brand">
-        <img className="avatar" src={bupatiSrc} alt={bupatiAlt} onError={onAvatarError(left)} />
+        <img
+          className="avatar avatar-clickable"
+          src={bupatiSrc}
+          alt={bupatiAlt}
+          onError={onAvatarError(left)}
+          onClick={() => onLeaderClick?.('bupati')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLeaderClick?.('bupati') } }}
+        />
         <div className="brand-logo-wrap">
           <img
             className="brand-logo-desktop"
@@ -86,7 +95,16 @@ export default function Header({ children, navSlot }) {
           <span className="brand-title-main">{titleMain}</span>
           {titleSub && <span className="brand-title-sub">{titleSub}</span>}
         </h1>
-        <img className="avatar" src={wakilSrc} alt={wakilAlt} onError={onAvatarError(right)} />
+        <img
+          className="avatar avatar-clickable"
+          src={wakilSrc}
+          alt={wakilAlt}
+          onError={onAvatarError(right)}
+          onClick={() => onLeaderClick?.('wakil')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLeaderClick?.('wakil') } }}
+        />
       </div>
 
       {/* Target anchor slot for the desktop navigation buttons */}
