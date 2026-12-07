@@ -50,12 +50,18 @@ function parseTasksMd(md) {
         current = { title: 'General', tasks: [] }
         sections.push(current)
       }
-      const raw = cb[2].trim()
+      let raw = cb[2].trim()
       const dateMatch = raw.match(/\s*\[added:\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)\]\s*$/i)
+      const added = dateMatch ? dateMatch[1].trim() : null
+      if (dateMatch) raw = raw.slice(0, dateMatch.index).trim()
+      const specMatch = raw.match(/\s*\[spec:\s*([^\]]+)\]\s*$/i)
+      const spec = specMatch ? specMatch[1].trim() : null
+      if (specMatch) raw = raw.slice(0, specMatch.index).trim()
       current.tasks.push({
         done: cb[1].toLowerCase() === 'x',
-        text: dateMatch ? raw.slice(0, dateMatch.index).trim() : raw,
-        added: dateMatch ? dateMatch[1].trim() : null,
+        text: raw,
+        spec,
+        added,
         section: current.title,
       })
     }
@@ -72,12 +78,13 @@ function buildNullboardJson(md) {
   for (const sec of sections) {
     const pendingNotes = []
     for (const t of sec.tasks) {
-      const dateLine = t.added ? `Added: ${t.added}` : ''
+      const metaParts = [t.spec ? `Spec: ${t.spec}` : '', t.added ? `Added: ${t.added}` : ''].filter(Boolean)
       if (t.done) {
-        const meta = [sec.title, dateLine].filter(Boolean).join(' · ')
+        const meta = [sec.title, ...metaParts].join(' · ')
         doneNotes.push({ text: `${t.text}\n[${meta}]`, raw: false, min: false })
       } else {
-        pendingNotes.push({ text: dateLine ? `${t.text}\n${dateLine}` : t.text, raw: false, min: false })
+        const metaLine = metaParts.join(' · ')
+        pendingNotes.push({ text: metaLine ? `${t.text}\n${metaLine}` : t.text, raw: false, min: false })
       }
     }
     lists.push({ title: sec.title, notes: pendingNotes })

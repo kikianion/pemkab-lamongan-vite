@@ -1,24 +1,24 @@
 {
   "format": 20190412,
   "id": 1733500000000,
-  "revision": 9,
+  "revision": 2,
   "title": "pemkab-lamongan-vite",
   "lists": [
     {
       "title": "P0 — Core Shell, Splash & Navigation",
       "notes": [
         {
-          "text": "Implement dedicated `Lapor` tab view (citizen reporting form or SP4N-LAPOR integration) instead of falling through to `Beranda` (`src/App.jsx`, `src/components/TabBar.jsx`)\nAdded: 2026-12-06",
+          "text": "Implement dedicated `Lapor` tab view (citizen reporting form or SP4N-LAPOR integration) instead of falling through to `Beranda` (`src/App.jsx`, `src/components/TabBar.jsx`)\nSpec: 4. Key Features & Screens · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Sync active `tab`, `cat`, and `stage` with URL query/hash params so refresh and browser Back/Forward preserve navigation state (`src/App.jsx`)\nAdded: 2026-12-06",
+          "text": "Sync active `tab`, `cat`, and `stage` with URL query/hash params so refresh and browser Back/Forward preserve navigation state (`src/App.jsx`)\nSpec: 3. State Management & Navigation · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Deduplicate `fetchWebSettings()` calls across `App.jsx`, `Header.jsx`, and `PortalLink.jsx` via shared state or context (`src/App.jsx`, `src/components/Header.jsx`, `src/components/PortalLink.jsx`)\nAdded: 2026-12-06",
+          "text": "Deduplicate `fetchWebSettings()` calls across `App.jsx`, `Header.jsx`, and `PortalLink.jsx` via shared state or context (`src/App.jsx`, `src/components/Header.jsx`, `src/components/PortalLink.jsx`)\nSpec: 5. Data & API Contracts · Added: 2026-12-06",
           "raw": false,
           "min": false
         }
@@ -28,12 +28,12 @@
       "title": "P1 — Interactive Map, Clustering & Modals",
       "notes": [
         {
-          "text": "Add pinch-to-zoom and touch-drag panning support for mobile/tablet users on `MapSection` (`src/components/MapSection.jsx`)\nAdded: 2026-12-06",
+          "text": "Add pinch-to-zoom and touch-drag panning support for mobile/tablet users on `MapSection` (`src/components/MapSection.jsx`)\nSpec: 4. Key Features & Screens · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add live API list fetching for `Industri` and `Dinas` vertical card panels in `LifeCycle.jsx` (currently only `Pariwisata` calls `fetchTourism()`) (`src/api.js`, `src/components/LifeCycle.jsx`)\nAdded: 2026-12-06",
+          "text": "Add live API list fetching for `Industri` and `Dinas` vertical card panels in `LifeCycle.jsx` (currently only `Pariwisata` calls `fetchTourism()`) (`src/api.js`, `src/components/LifeCycle.jsx`)\nSpec: 5. Data & API Contracts · Added: 2026-12-06",
           "raw": false,
           "min": false
         }
@@ -43,17 +43,17 @@
       "title": "P1 — Public Services Catalog (`ServicesTable` & `LifeCycle`)",
       "notes": [
         {
-          "text": "Wire `onViewOnMap` prop inside `ServicesTable.jsx` to add a working \"Lihat di Peta\" action button per row (`src/components/ServicesTable.jsx`)\nAdded: 2026-12-06",
+          "text": "Wire `onViewOnMap` prop inside `ServicesTable.jsx` to add a working \"Lihat di Peta\" action button per row (`src/components/ServicesTable.jsx`)\nSpec: 3. State Management & Navigation · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add static fallback dataset (`MAP_SERVICES` / `CARDS`) in `ServicesTable.jsx` when `VITE_USE_API=false` or `/api/services` fails (`src/components/ServicesTable.jsx`)\nAdded: 2026-12-06",
+          "text": "Add static fallback dataset (`MAP_SERVICES` / `CARDS`) in `ServicesTable.jsx` when `VITE_USE_API=false` or `/api/services` fails (`src/components/ServicesTable.jsx`)\nSpec: 5. Data & API Contracts · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Connect `fetchStages()` in `LifeCycle.jsx` and `ServicesTable.jsx` so stage names/counts stay synced with backend data (`src/api.js`, `src/components/LifeCycle.jsx`, `src/components/ServicesTable.jsx`)\nAdded: 2026-12-06",
+          "text": "Connect `fetchStages()` in `LifeCycle.jsx` and `ServicesTable.jsx` so stage names/counts stay synced with backend data (`src/api.js`, `src/components/LifeCycle.jsx`, `src/components/ServicesTable.jsx`)\nSpec: 5. Data & API Contracts · Added: 2026-12-06",
           "raw": false,
           "min": false
         }
@@ -63,22 +63,22 @@
       "title": "P2 — Authentication (Google SSO) & Accessibility",
       "notes": [
         {
-          "text": "Fix hanging `googleSignIn()` promise when GIS One Tap is dismissed or blocked (`isNotDisplayed` / `isSkippedMoment`), ensuring `authBusy` always resets (`src/auth.js`)\nAdded: 2026-12-06",
+          "text": "Fix hanging `googleSignIn()` promise when GIS One Tap is dismissed or blocked (`isNotDisplayed` / `isSkippedMoment`), ensuring `authBusy` always resets (`src/auth.js`)\nSpec: 3. State Management & Navigation · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Replace `window.alert` auth error handling with a non-blocking toast/notification component (`src/App.jsx`)\nAdded: 2026-12-06",
+          "text": "Replace `window.alert` auth error handling with a non-blocking toast/notification component (`src/App.jsx`)\nSpec: 3. State Management & Navigation · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add backend ID-token verification / session exchange endpoint instead of client-only JWT decode (`src/auth.js`, `src/api.js`)\nAdded: 2026-12-06",
+          "text": "Add backend ID-token verification / session exchange endpoint instead of client-only JWT decode (`src/auth.js`, `src/api.js`)\nSpec: 5. Data & API Contracts · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Trap keyboard focus inside open `LeaderModal` and `MarkerModal` dialogs and restore focus to trigger element on close (`src/components/LeaderModal.jsx`, `src/components/MarkerModal.jsx`)\nAdded: 2026-12-06",
+          "text": "Trap keyboard focus inside open `LeaderModal` and `MarkerModal` dialogs and restore focus to trigger element on close (`src/components/LeaderModal.jsx`, `src/components/MarkerModal.jsx`)\nSpec: 4. Key Features & Screens · Added: 2026-12-06",
           "raw": false,
           "min": false
         }
@@ -88,17 +88,17 @@
       "title": "P3 — Testing, Code Quality & Maintenance",
       "notes": [
         {
-          "text": "Configure Vitest + React Testing Library and add unit tests for `geo.js`, `cluster.js`, `api.js`, and `MarkerModal` HTML sanitization (`package.json`)\nAdded: 2026-12-06",
+          "text": "Configure Vitest + React Testing Library and add unit tests for `geo.js`, `cluster.js`, `api.js`, and `MarkerModal` HTML sanitization (`package.json`)\nSpec: 1. Product Overview · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add ESLint + Prettier scripts to `package.json` for consistent formatting and static analysis (`package.json`)\nAdded: 2026-12-06",
+          "text": "Add ESLint + Prettier scripts to `package.json` for consistent formatting and static analysis (`package.json`)\nSpec: 1. Product Overview · Added: 2026-12-06",
           "raw": false,
           "min": false
         },
         {
-          "text": "Clean up unused imports/files (`DebugWidth` import in `src/App.jsx`, empty `aa.html`, unused map SVG variants in `src/assets/`) and update hardcoded footer year (`©2027` -> dynamic current year) (`src/App.jsx`)\nAdded: 2026-12-06",
+          "text": "Clean up unused imports/files (`DebugWidth` import in `src/App.jsx`, empty `aa.html`, unused map SVG variants in `src/assets/`) and update hardcoded footer year (`©2027` -> dynamic current year) (`src/App.jsx`)\nSpec: 1. Product Overview · Added: 2026-12-06",
           "raw": false,
           "min": false
         }
@@ -108,122 +108,132 @@
       "title": "Done",
       "notes": [
         {
-          "text": "Configure Vite + React 18 SPA with `/api` dev proxy (`vite.config.js`, `index.html`, `src/main.jsx`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-01]",
+          "text": "Configure Vite + React 18 SPA with `/api` dev proxy (`vite.config.js`, `index.html`, `src/main.jsx`)\n[P0 — Core Shell, Splash & Navigation · Spec: 1. Product Overview · Added: 2026-12-01]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Implement non-looping `loader1.svg` splash screen with fresh blob URL timeline (`index.html`, `src/App.jsx`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-06]",
+          "text": "Implement non-looping `loader1.svg` splash screen with fresh blob URL timeline (`index.html`, `src/App.jsx`)\n[P0 — Core Shell, Splash & Navigation · Spec: 4. Key Features & Screens · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Style splash screen with dark bluish radial backdrop and glow-only cyan pulse after `3.75s` (`index.html`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-06]",
+          "text": "Style splash screen with dark bluish radial backdrop and glow-only cyan pulse after `3.75s` (`index.html`)\n[P0 — Core Shell, Splash & Navigation · Spec: 4. Key Features & Screens · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Hide all page content (including third-party widgets) until initial assets and settings are ready (`index.html`, `src/App.jsx`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-06]",
+          "text": "Hide all page content (including third-party widgets) until initial assets and settings are ready (`index.html`, `src/App.jsx`)\n[P0 — Core Shell, Splash & Navigation · Spec: 4. Key Features & Screens · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Build responsive 4-column desktop / collapsible mobile-tablet layout with morphing `TabBar` and search bar (`src/App.jsx`, `src/components/Header.jsx`, `src/styles.css`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-02]",
+          "text": "Build responsive 4-column desktop / collapsible mobile-tablet layout with morphing `TabBar` and search bar (`src/App.jsx`, `src/components/Header.jsx`, `src/styles.css`)\n[P0 — Core Shell, Splash & Navigation · Spec: 4. Key Features & Screens · Added: 2026-12-02]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Hide `.top` header and expand `.map` cleanly on mobile (`< 768px`) in `Peta` tab (`.app.map-mode`) to match tablet and desktop (`src/styles.css`)\n[P0 — Core Shell, Splash & Navigation · Added: 2026-12-07]",
+          "text": "Hide `.top` header and expand `.map` cleanly on mobile (`< 768px`) in `Peta` tab (`.app.map-mode`) to match tablet and desktop (`src/styles.css`)\n[P0 — Core Shell, Splash & Navigation · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Render stylized 3D Lamongan SVG map with `latLonToPct` projection and `1795/1806` letterbox fitting (`src/geo.js`, `src/components/MapSection.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-02]",
+          "text": "Render stylized 3D Lamongan SVG map with `latLonToPct` projection and `1795/1806` letterbox fitting (`src/geo.js`, `src/components/MapSection.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 2. Architecture · Added: 2026-12-02]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Implement greedy screen-space pin clustering (`CLUSTER_RADIUS_PX = 44`), cluster popups, and zoom-to-cluster (`src/cluster.js`, `src/components/MapSection.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-03]",
+          "text": "Implement greedy screen-space pin clustering (`CLUSTER_RADIUS_PX = 44`), cluster popups, and zoom-to-cluster (`src/cluster.js`, `src/components/MapSection.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 4. Key Features & Screens · Added: 2026-12-03]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add zoom (`1x–3x`), 4-way joystick, desktop pointer-drag panning, label toggle, and SMIL `CarAnimation` toggle (`src/components/MapSection.jsx`, `src/components/CarAnimation.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-03]",
+          "text": "Add zoom (`1x–3x`), 4-way joystick, desktop pointer-drag panning, label toggle, and SMIL `CarAnimation` toggle (`src/components/MapSection.jsx`, `src/components/CarAnimation.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 4. Key Features & Screens · Added: 2026-12-03]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Build `MarkerModal` with live `fetchMarkerDetail()`, client-side HTML sanitizer, metadata grid, and deduplicated single Google Maps location card (`src/components/MarkerModal.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-06]",
+          "text": "Build `MarkerModal` with live `fetchMarkerDetail()`, client-side HTML sanitizer, metadata grid, and deduplicated single Google Maps location card (`src/components/MarkerModal.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 4. Key Features & Screens · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Build `LeaderModal` for Bupati and Wakil Bupati biographies with keyboard `Escape` and backdrop dismiss (`src/components/LeaderModal.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-05]",
+          "text": "Build `LeaderModal` for Bupati and Wakil Bupati biographies with keyboard `Escape` and backdrop dismiss (`src/components/LeaderModal.jsx`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 4. Key Features & Screens · Added: 2026-12-05]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Enable touch/pointer map dragging on mobile only when zoomed in (`scale > 1`) and pass swipes to page scroll at normal zoom (`scale <= 1`) (`src/components/MapSection.jsx`, `src/styles.css`)\n[P1 — Interactive Map, Clustering & Modals · Added: 2026-12-07]",
+          "text": "Enable touch/pointer map dragging on mobile only when zoomed in (`scale > 1`) and pass swipes to page scroll at normal zoom (`scale <= 1`) (`src/components/MapSection.jsx`, `src/styles.css`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Build citizen life-cycle rail (`Kelahiran`, `Sekolah`, `KTP & Kuliah`, `Kerja`, `Lansia`) with swipe, arrows, and FLIP category transitions (`src/components/LifeCycle.jsx`, `src/components/ServiceCards.jsx`)\n[P1 — Public Services Catalog (`ServicesTable` & `LifeCycle`) · Added: 2026-12-03]",
+          "text": "Remove dark bottom/corner map gradient (`.map-fade`, `.map-fade-corner`) on desktop view (`>= 1100px`) only (`src/styles.css`)\n[P1 — Interactive Map, Clustering & Modals · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Build filterable tabular service catalog with search and stage filter pills (`src/components/ServicesTable.jsx`)\n[P1 — Public Services Catalog (`ServicesTable` & `LifeCycle`) · Added: 2026-12-04]",
+          "text": "Build citizen life-cycle rail (`Kelahiran`, `Sekolah`, `KTP & Kuliah`, `Kerja`, `Lansia`) with swipe, arrows, and FLIP category transitions (`src/components/LifeCycle.jsx`, `src/components/ServiceCards.jsx`)\n[P1 — Public Services Catalog (`ServicesTable` & `LifeCycle`) · Spec: 4. Key Features & Screens · Added: 2026-12-03]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Integrate Google Identity Services (GIS) popup login, JWT decode, and `localStorage` persistence (`src/auth.js`, `src/components/TabBar.jsx`)\n[P2 — Authentication (Google SSO) & Accessibility · Added: 2026-12-04]",
+          "text": "Build filterable tabular service catalog with search and stage filter pills (`src/components/ServicesTable.jsx`)\n[P1 — Public Services Catalog (`ServicesTable` & `LifeCycle`) · Spec: 4. Key Features & Screens · Added: 2026-12-04]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Include Sienna accessibility widget (`public/plugins/sienna-accessibility/sienna-accessibility.umd.js`) and `prefers-reduced-motion` fallbacks (`index.html`, `src/styles.css`)\n[P2 — Authentication (Google SSO) & Accessibility · Added: 2026-12-05]",
+          "text": "Integrate Google Identity Services (GIS) popup login, JWT decode, and `localStorage` persistence (`src/auth.js`, `src/components/TabBar.jsx`)\n[P2 — Authentication (Google SSO) & Accessibility · Spec: 3. State Management & Navigation · Added: 2026-12-04]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Provide conditional dev debug tooling (`DebugPanel`, `DebugOverlay`, `VITE_DEBUG_UI`) (`src/components/DebugPanel.jsx`, `src/components/DebugOverlay.jsx`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-04]",
+          "text": "Include Sienna accessibility widget (`public/plugins/sienna-accessibility/sienna-accessibility.umd.js`) and `prefers-reduced-motion` fallbacks (`index.html`, `src/styles.css`)\n[P2 — Authentication (Google SSO) & Accessibility · Spec: 1. Product Overview · Added: 2026-12-05]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Document frontend architecture in `SPEC.md` and user guide in `USER_MANUAL.md` (`SPEC.md`, `USER_MANUAL.md`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-06]",
+          "text": "Provide conditional dev debug tooling (`DebugPanel`, `DebugOverlay`, `VITE_DEBUG_UI`) (`src/components/DebugPanel.jsx`, `src/components/DebugOverlay.jsx`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 2. Architecture · Added: 2026-12-04]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Set up zero-dependency local Spec & Task Monitoring Dashboard (`dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-06]",
+          "text": "Document frontend architecture in `SPEC.md` and user guide in `USER_MANUAL.md` (`SPEC.md`, `USER_MANUAL.md`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 2. Architecture · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Integrate read-only, agent-managed Nullboard Kanban view and live `.nbx` export sync (`board.nbx`, `dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-07]",
+          "text": "Set up zero-dependency local Spec & Task Monitoring Dashboard (`dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 1. Product Overview · Added: 2026-12-06]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Create automatic workspace SDD rule enforcing spec-first updates, self-checks, and `TASKS.md` progress tracking (`AGENTS.md`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-07]",
+          "text": "Integrate read-only, agent-managed Nullboard Kanban view and live `.nbx` export sync (`board.nbx`, `dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 1. Product Overview · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add Date Added display and sorting controls across all monitoring dashboard views (`dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-07]",
+          "text": "Create automatic workspace SDD rule enforcing spec-first updates, self-checks, and `TASKS.md` progress tracking (`AGENTS.md`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 1. Product Overview · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Add unified global search across all 5 monitoring dashboard views (`Overview`, `Nullboard`, `Status Columns`, `SPEC.md`, `Architecture`) (`dashboard.html`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-07]",
+          "text": "Add Date Added display and sorting controls across all monitoring dashboard views (`dashboard.html`, `scripts/serve-dashboard.mjs`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
           "raw": false,
           "min": false
         },
         {
-          "text": "Persist `src/data.js` snapshot from latest backend server API (`scripts/sync-data.mjs`, `src/data.js`, `package.json`)\n[P3 — Testing, Code Quality & Maintenance · Added: 2026-12-07]",
+          "text": "Add unified global search across all 5 monitoring dashboard views (`Overview`, `Nullboard`, `Status Columns`, `SPEC.md`, `Architecture`) (`dashboard.html`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
+          "raw": false,
+          "min": false
+        },
+        {
+          "text": "Persist `src/data.js` snapshot from latest backend server API (`scripts/sync-data.mjs`, `src/data.js`, `package.json`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 5. Data & API Contracts · Added: 2026-12-07]",
+          "raw": false,
+          "min": false
+        },
+        {
+          "text": "Add parent `SPEC.md` relation (`[spec: ...]`) and related-tasks bullet list inside each spec section in `dashboard.html` (`dashboard.html`, `scripts/serve-dashboard.mjs`, `TASKS.md`)\n[P3 — Testing, Code Quality & Maintenance · Spec: 6. Acceptance Criteria · Added: 2026-12-07]",
           "raw": false,
           "min": false
         }

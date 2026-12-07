@@ -343,6 +343,70 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+    .spec-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      padding: 1px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .spec-link-pill:hover {
+      background: rgba(139, 92, 246, 0.32);
+      border-color: #c4b5fd;
+      color: #fff;
+    }
+    .spec-related-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(13, 23, 64, 0.72);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .spec-related-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ddd6fe;
+    }
+    .spec-related-list {
+      margin: 0 0 0 18px !important;
+      padding: 0;
+      list-style: disc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .spec-related-item {
+      font-size: 0.84rem;
+      color: #e2ebff;
+    }
+    .spec-related-item.done { color: #b7d7c8; }
+    .spec-related-status {
+      display: inline-block;
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .spec-related-status.done { color: var(--emerald); }
+    .spec-related-status.pending { color: var(--amber); }
+    .spec-related-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
     .task-meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -980,11 +1044,58 @@
       },
     }
 
+    function extractTaskMeta(str) {
+      let clean = String(str).trim()
+      let added = null
+      let spec = null
+      const dm = clean.match(/\s*\[added:\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)\]\s*$/i)
+      if (dm) {
+        added = dm[1].trim()
+        clean = clean.slice(0, dm.index).trim()
+      }
+      const sm = clean.match(/\s*\[spec:\s*([^\]]+)\]\s*$/i)
+      if (sm) {
+        spec = sm[1].trim()
+        clean = clean.slice(0, sm.index).trim()
+      }
+      return { clean, added, spec }
+    }
+
+    function normalizeSpecKey(s) {
+      return String(s || '')
+        .replace(/`[^`]*`/g, '')
+        .replace(/\([^)]*\)/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+    }
+
+    function taskMatchesSpecSection(task, sec) {
+      if (!task.spec) return false
+      const ref = normalizeSpecKey(task.spec)
+      const secKey = normalizeSpecKey(sec.title)
+      if (!ref || !secKey) return false
+      if (secKey === ref || secKey.startsWith(ref) || ref.startsWith(secKey)) return true
+      const refNum = task.spec.match(/^(\d+)\b/)
+      const secNum = sec.title.match(/^(\d+)\b/)
+      return Boolean(refNum && secNum && refNum[1] === secNum[1])
+    }
+
+    function specSlug(title) {
+      return 'spec-sec-' + normalizeSpecKey(title).replace(/\s+/g, '-')
+    }
+
+    function specPillHtml(spec) {
+      if (!spec) return ''
+      return `<button type="button" class="spec-link-pill" data-jump-spec="${escapeHtml(spec)}" title="Jump to parent section in SPEC.md">§ ${escapeHtml(spec)}</button>`
+    }
+
     function taskMatchesQuery(t, q) {
       if (!q) return true
       return (
         t.text.toLowerCase().includes(q) ||
         t.section.toLowerCase().includes(q) ||
+        (t.spec && t.spec.toLowerCase().includes(q)) ||
         (t.added && t.added.toLowerCase().includes(q)) ||
         (t.done ? 'done completed implemented' : 'pending planned open').includes(q)
       )
@@ -1083,11 +1194,12 @@
             current = { title: 'General', order: sections.length, tasks: [] }
             sections.push(current)
           }
-          const { clean, added } = extractDateTag(cb[2].trim())
+          const { clean, added, spec } = extractTaskMeta(cb[2].trim())
           current.tasks.push({
             order: taskOrder++,
             done: cb[1].toLowerCase() === 'x',
             text: clean,
+            spec,
             added,
             section: current.title,
           })
@@ -1429,7 +1541,7 @@
                   <span class="check-icon ${t.done ? 'done' : 'pending'}">${t.done ? '✓' : '•'}</span>
                   <div class="task-text" style="flex:1">
                     <div>${inlineMd(t.text)}</div>
-                    ${t.added ? `<div style="margin-top:5px">${dateBadgeHtml(t.added)}</div>` : ''}
+                    ${(t.spec || t.added) ? `<div class="task-meta-row" style="margin-top:5px;margin-bottom:0">${specPillHtml(t.spec)}${dateBadgeHtml(t.added)}</div>` : ''}
                   </div>
                 </li>
               `).join('') : '<li class="empty-msg">No matching tasks in this module.</li>'}
@@ -1475,6 +1587,7 @@
           <div class="task-text">
             <div class="task-meta-row">
               <span class="task-meta" style="margin:0">${escapeHtml(t.section)}</span>
+              ${specPillHtml(t.spec)}
               ${dateBadgeHtml(t.added)}
             </div>
             <div>${inlineMd(t.text)}</div>
@@ -1519,8 +1632,8 @@
               <div class="nb-note">
                 ${col.isDone ? `<span class="task-meta">${escapeHtml(t.section)}</span>` : ''}
                 <div class="nb-note-body task-text">${inlineMd(t.text)}</div>
-                <div class="nb-note-actions" style="justify-content:space-between">
-                  ${dateBadgeHtml(t.added) || '<span></span>'}
+                <div class="nb-note-actions" style="justify-content:space-between;flex-wrap:wrap">
+                  <span style="display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center">${specPillHtml(t.spec)}${dateBadgeHtml(t.added)}</span>
                   <button type="button" class="nb-mini-btn nb-collapse-btn" title="Collapse/expand note">Min</button>
                 </div>
               </div>
@@ -1608,13 +1721,39 @@
           /data-mermaid-idx="(\d+)"/g,
           (_, n) => `data-mermaid-idx="${localOffset + Number(n)}"`
         )
+        const relatedTasks = state.allTasks.filter((t) => taskMatchesSpecSection(t, sec))
+        const relatedDone = relatedTasks.filter((t) => t.done).length
+        const relatedHtml = relatedTasks.length ? `
+          <div class="spec-related-box">
+            <div class="spec-related-head">
+              <span>Related Tasks (${relatedDone}/${relatedTasks.length} done)</span>
+              <span class="badge ${relatedDone === relatedTasks.length ? 'badge-done' : 'badge-pending'}">${Math.round((relatedDone / relatedTasks.length) * 100)}%</span>
+            </div>
+            <ul class="spec-related-list">
+              ${relatedTasks.map((t) => `
+                <li class="spec-related-item ${t.done ? 'done' : ''}">
+                  <span class="spec-related-status ${t.done ? 'done' : 'pending'}">${t.done ? '✓' : '•'}</span>
+                  <span>${inlineMd(t.text)}</span>
+                  <span class="spec-related-meta">
+                    <span class="task-meta" style="margin:0">${escapeHtml(t.section.split('—')[0].trim())}</span>
+                    ${dateBadgeHtml(t.added)}
+                  </span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        ` : ''
         specParts.push(`
-          <article class="spec-section-card">
+          <article class="spec-section-card" id="${specSlug(sec.title)}" data-spec-title="${escapeHtml(sec.title)}">
             <div class="spec-section-head">
               <h2>${inlineMd(sec.title)}</h2>
-              ${dateBadgeHtml(sec.added)}
+              <span style="display:inline-flex;align-items:center;gap:6px">
+                ${relatedTasks.length ? `<span class="badge ${relatedDone === relatedTasks.length ? 'badge-done' : 'badge-pending'}">${relatedDone}/${relatedTasks.length} tasks</span>` : ''}
+                ${dateBadgeHtml(sec.added)}
+              </span>
             </div>
             ${adjustedHtml}
+            ${relatedHtml}
           </article>
         `)
       }
@@ -1763,6 +1902,24 @@
     })
 
     document.getElementById('refresh-btn').addEventListener('click', () => loadAll(true))
+
+    // Jump from any task's parent spec pill (§ ...) to that section in SPEC.md
+    document.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-jump-spec]')
+      if (!pill) return
+      const ref = pill.getAttribute('data-jump-spec')
+      const specTabBtn = document.querySelector('.nav-tab[data-view="spec"]')
+      specTabBtn?.click()
+      requestAnimationFrame(() => {
+        const cards = Array.from(document.querySelectorAll('#spec-render .spec-section-card'))
+        const match = cards.find((el) => taskMatchesSpecSection({ spec: ref }, { title: el.getAttribute('data-spec-title') || '' }))
+        if (match) {
+          match.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          match.style.borderColor = 'var(--cyan)'
+          setTimeout(() => { match.style.borderColor = '' }, 1400)
+        }
+      })
+    })
 
     // Live file watching via SSE with polling fallback
     function connectLiveWatch() {

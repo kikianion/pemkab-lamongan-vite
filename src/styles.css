@@ -1878,6 +1878,12 @@ button {
       object-position: center top;
    }
 
+   /* Desktop: remove dark bottom/corner map fade gradients */
+   .map-fade,
+   .map-fade-corner {
+      display: none;
+   }
+
    /* Desktop: zoom/pan controls move to top-left */
    .map-zoom {
       right: auto;
